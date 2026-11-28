@@ -9,7 +9,7 @@ export function Try({ ctx }) {
     .filter((c) => verdictOf(data, c.id, p) === undefined && verdictOf(data, c.id, other(p)) !== undefined)
     .map((c) => ({ c, m: an.match(c, p), v: verdictOf(data, c.id, other(p)) }))
     .sort((a, b) => (b.m ?? b.v * 10) - (a.m ?? a.v * 10));
-  const list = data.coffees.filter((c) => !hasCups(data, c.id)).sort((a, b) => (an.duo(b) ?? -1) - (an.duo(a) ?? -1));
+  const list = data.coffees.filter((c) => c.wishlist && !hasCups(data, c.id)).sort((a, b) => (an.duo(b) ?? -1) - (an.duo(a) ?? -1));
 
   return (
     <section className="stack">

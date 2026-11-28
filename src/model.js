@@ -8,7 +8,7 @@ export const MILK_DRINKS = ['Cappuccino', 'Latte macchiato', 'Flat white'];
 export const MILKS = ['Entier', 'Demi-écrémé', 'Végétal'];
 export const TEMPS = ['basse', 'normale', 'haute', 'max'];
 export const STRENGTHS = ['extra-léger', 'léger', 'standard', 'fort', 'extra-fort'];
-export const PROCESSES = ['lavé', 'nature', 'honey', 'anaérobie'];
+export const PROCESSES = ['lavé', 'nature', 'honey', 'anaérobie', 'moussonné'];
 export const ROASTS = ['claire', 'moyenne', 'foncée'];
 export const ROAST_FOR = ['espresso', 'filtre', 'omni'];
 export const DEFAULT_SETTINGS = { grind: 5, strength: 3, volume: 40, temp: 'normale' };
@@ -52,16 +52,19 @@ export function bestCup(data, coffeeId, person) {
     .reduce((best, c) => (!best || c.verdict > best.verdict ? c : best), undefined);
 }
 
-/** Brouillon d'une tasse : le réglage vient de la dernière tasse du même café, sinon de la machine. */
-export function newDraft(data, coffeeId, person) {
+/** Brouillon d'une tasse : on repart du réglage idéal du café (tasse à 7 ou plus), sinon de sa dernière tasse,
+ * sinon de la mouture actuelle de la machine. */
+export function newDraft(data, coffeeId, person, day = null) {
   const same = cupsOf(data, coffeeId);
   const mine = same.find((c) => c.person === person);
   const lastAny = [...data.cups].sort(byNewest)[0];
-  const base = mine || same[0];
+  const best = bestCup(data, coffeeId, person) || bestCup(data, coffeeId);
+  const base = best && best.verdict >= 7 ? best : mine || same[0];
   const settings = base ? { ...base.settings } : lastAny ? { ...DEFAULT_SETTINGS, grind: lastAny.settings.grind } : { ...DEFAULT_SETTINGS };
   return {
     coffeeId,
     person,
+    day,
     verdict: mine?.verdict || 5,
     drink: mine?.drink || 'Espresso',
     milk: mine?.milk || 'Entier',
@@ -75,7 +78,7 @@ export function newDraft(data, coffeeId, person) {
 
 /** Brouillon pour corriger une tasse déjà enregistrée. */
 export const draftFromCup = (cup) => ({
-  cupId: cup.id, coffeeId: cup.coffeeId, person: cup.person, verdict: cup.verdict, drink: cup.drink,
+  cupId: cup.id, coffeeId: cup.coffeeId, person: cup.person, day: cup.day ?? null, verdict: cup.verdict, drink: cup.drink,
   milk: cup.milk || 'Entier', settings: { ...cup.settings }, note: cup.note || '',
   intensity: cup.intensity ? { ...cup.intensity } : null, jar: cup.jar ? { ...cup.jar } : null, flecks: cup.flecks ? [...cup.flecks] : null,
 });
@@ -83,18 +86,49 @@ export const draftFromCup = (cup) => ({
 /** Ce qu'on enregistre d'un brouillon. */
 export function cupFromDraft(d) {
   return {
-    coffeeId: d.coffeeId, person: d.person, verdict: d.verdict, drink: d.drink,
+    coffeeId: d.coffeeId, person: d.person, day: d.day ?? null, verdict: d.verdict, drink: d.drink,
     milk: MILK_DRINKS.includes(d.drink) ? d.milk : null,
     settings: { ...d.settings }, note: (d.note || '').trim(),
     intensity: d.intensity, jar: d.jar, flecks: d.flecks,
   };
 }
 
-/** Le café en cours : celui de la dernière tasse, sinon le dernier entré dans la machine. */
-export function currentCoffee(data) {
-  const last = [...data.cups].sort(byNewest)[0];
-  return data.coffees.find((c) => c.id === last?.coffeeId) || [...data.coffees].filter((c) => !c.wishlist).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+// ---------- Calendrier de l'Avent ----------
+/** Les cases du calendrier, dans l'ordre : [{ day, coffee }]. */
+export function calendar(data) {
+  return data.coffees.flatMap((coffee) => (coffee.days || []).map((day) => ({ day, coffee }))).sort((a, b) => a.day - b.day);
 }
+export const coffeeOfDay = (data, day) => calendar(data).find((x) => x.day === day)?.coffee;
+/** Cases déjà ouvertes : celles d'où vient au moins une tasse. */
+export const openedDays = (data) => new Set(data.cups.map((c) => c.day).filter(Boolean));
+/** Dernière case ouverte (0 si aucune). */
+export const lastOpenedDay = (data) => Math.max(0, ...openedDays(data));
+/** Prochaine case après `day`. */
+export const nextDay = (data, day) => calendar(data).find((x) => x.day > day);
+/** La case à utiliser quand on verse ce café : la dernière ouverte de ses cases, sinon la première. */
+export function dayFor(data, coffee) {
+  const days = coffee?.days || [];
+  if (!days.length) return null;
+  const opened = openedDays(data);
+  const done = days.filter((d) => opened.has(d));
+  return done.length ? Math.max(...done) : Math.min(...days);
+}
+export const daysLabel = (days) => (days?.length ? 'Jour ' + joinFr(days.map(String)) : '');
+
+/** Le café en cours et sa case : la dernière tasse, sinon la première case du calendrier, sinon le dernier café entré. */
+export function currentPick(data) {
+  const last = [...data.cups].sort(byNewest)[0];
+  const lastCoffee = last && data.coffees.find((c) => c.id === last.coffeeId);
+  const opened = lastOpenedDay(data);
+  // Un sachet ouvert plus loin (sur l'autre téléphone par exemple) passe devant.
+  if (opened && (!lastCoffee || (last.day && last.day < opened))) return { coffee: coffeeOfDay(data, opened), day: opened };
+  if (lastCoffee) return { coffee: lastCoffee, day: last.day ?? null };
+  const first = calendar(data)[0];
+  if (first) return { coffee: first.coffee, day: first.day };
+  const coffee = [...data.coffees].filter((c) => !c.wishlist).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+  return { coffee, day: null };
+}
+export const currentCoffee = (data) => currentPick(data).coffee;
 
 /** Jours depuis la torréfaction, en jours calendaires. */
 export function daysSince(isoDate, now = new Date()) {
@@ -109,6 +143,7 @@ export function daysSince(isoDate, now = new Date()) {
 export function normProcess(text) {
   const t = norm(text);
   if (!t) return '';
+  if (/mousson|monsoon/.test(t)) return 'moussonné';
   if (/anaer|anaér|fermen|carbonic|macerat/.test(t)) return 'anaérobie';
   if (/honey|miel|pulped/.test(t)) return 'honey';
   if (/natur|sec|dry/.test(t)) return 'nature';
@@ -168,6 +203,7 @@ export function shelf(data, { filter = 'all', query = '', matchOf } = {}) {
     return norm([c.name, c.roaster, c.origin, c.region, c.process, c.variety, (c.roasterNotes || []).join(' '), notes].join(' ')).includes(q);
   });
   if (filter === 'rebuy') list = list.filter((c) => c.rebuy);
+  if (filter === 'calendar') return list.filter((c) => c.days?.length).sort((a, b) => Math.min(...a.days) - Math.min(...b.days));
   if (filter === 'favorite') list = list.filter((c) => c.favorite);
   if (PEOPLE.includes(filter)) {
     return list

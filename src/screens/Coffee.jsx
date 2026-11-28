@@ -1,7 +1,7 @@
 import { Cup, Knob, Button, PersonDot, AromaFleck, TopBar, IconButton, useFeedback, FAMILIES } from '../components/ui.jsx';
 import {
   DIMS, DIM_LABELS, DIM_WORDS, JAR_WORDS, MILK_DRINKS, NAMES, PEOPLE, STRENGTHS, aromaCounts, bestCup, coffeeIntensity, cupsOf,
-  daysSince, jarOf, joinFr, verdictOf,
+  dayFor, daysLabel, daysSince, jarOf, joinFr, verdictOf,
 } from '../model.js';
 import { UNLOCK, band } from '../taste.js';
 import { navigate, reset } from '../lib/nav.js';
@@ -44,6 +44,7 @@ export function Coffee({ ctx, coffee }) {
     ['Torréfié le', coffee.roastedOn && new Date(coffee.roastedOn).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })],
     ['Prix', coffee.price ? euros(coffee.price) + (coffee.weight ? ` les ${coffee.weight} g · ${euros((coffee.price * 1000) / coffee.weight)} le kilo` : '') : ''],
     ['Notes du torréfacteur', (coffee.roasterNotes || []).join(', ')],
+    ['Calendrier', coffee.collection],
   ].filter(([, v]) => v);
 
   return (
@@ -54,7 +55,7 @@ export function Coffee({ ctx, coffee }) {
       </TopBar>
       <section className="stack page-pad">
         <div className="hero">
-          <span className="cr-label">{coffee.roaster}</span>
+          <span className="cr-label">{[daysLabel(coffee.days), coffee.roaster].filter(Boolean).join(' · ')}</span>
           <h1 className="display">{coffee.name}</h1>
           <span className="muted">{[coffee.origin, coffee.region, coffee.process, coffee.variety, coffee.altitude, age !== undefined && 'J+' + age].filter(Boolean).join(' · ')}</span>
           <Cup size={230} verdict={marks[0]?.value} empty={!cups.length} steam={cups.length > 0} flecks={aromas.map(([f]) => f)} marks={marks}
@@ -137,7 +138,7 @@ export function Coffee({ ctx, coffee }) {
               <button type="button" className="cup-row" key={c.id} onClick={() => editCup(c)} aria-label={`Corriger la tasse de ${NAMES[c.person]} du ${when(c.at)}`}>
                 <PersonDot person={c.person} compact score={c.verdict} />
                 <span>
-                  <strong>{when(c.at)} · {c.drink}, mouture {c.settings.grind}</strong>
+                  <strong>{when(c.at)}{c.day ? ` · jour ${c.day}` : ''} · {c.drink}, mouture {c.settings.grind}</strong>
                   {c.note && <span className="muted">{c.note}</span>}
                 </span>
               </button>
@@ -147,7 +148,7 @@ export function Coffee({ ctx, coffee }) {
         )}
       </section>
       <div className="bottom-bar row">
-        <Button size="lg" block onClick={() => { setActive(coffee.id); reset('/'); }}>Verser une tasse</Button>
+        <Button size="lg" block onClick={() => { setActive(coffee.id, dayFor(data, coffee)); reset('/'); }}>Verser une tasse</Button>
         <Button size="lg" variant="ghost" aria-pressed={coffee.rebuy} onClick={() => toggle('rebuy', 'Ajouté à « À racheter ».')}>{coffee.rebuy ? 'À racheter ✓' : 'Racheter'}</Button>
       </div>
     </>

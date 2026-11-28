@@ -17,14 +17,14 @@ const LIKE = {
   'i:body': ['le corps rond', 'les cafés corsés'], 'i:length': ['les finales longues', 'les finales longues'],
   'a:floral': 'le floral', 'a:fruity': 'le fruité', 'a:sour': 'l’acidulé', 'a:green': 'le végétal', 'a:roasted': 'le torréfié',
   'a:spices': 'l’épicé', 'a:nutty': 'la noisette et le cacao', 'a:sweet': 'le sucré',
-  'p:lavé': 'les process lavés', 'p:nature': 'les process nature', 'p:honey': 'les process honey', 'p:anaérobie': 'les fermentations anaérobies',
+  'p:lavé': 'les process lavés', 'p:nature': 'les process nature', 'p:honey': 'les process honey', 'p:anaérobie': 'les fermentations anaérobies', 'p:moussonné': 'les cafés moussonnés',
   'r:claire': 'les torréfactions claires', 'r:moyenne': 'les torréfactions moyennes', 'r:foncée': 'les torréfactions foncées',
 };
 export const SHORT = {
   'i:acid': ['Acidité vive', 'Peu d’acidité'], 'i:sweet': ['Douceur', 'Peu sucré'], 'i:bitter': ['Amertume', 'Peu d’amertume'],
   'i:body': ['Corps rond', 'Corps léger'], 'i:length': ['Finale longue', 'Finale courte'],
   'a:floral': 'Floral', 'a:fruity': 'Fruité', 'a:sour': 'Acidulé', 'a:green': 'Végétal', 'a:roasted': 'Torréfié', 'a:spices': 'Épicé',
-  'a:nutty': 'Noisette, cacao', 'a:sweet': 'Sucré', 'p:lavé': 'Lavé', 'p:nature': 'Nature', 'p:honey': 'Honey', 'p:anaérobie': 'Anaérobie',
+  'a:nutty': 'Noisette, cacao', 'a:sweet': 'Sucré', 'p:lavé': 'Lavé', 'p:nature': 'Nature', 'p:honey': 'Honey', 'p:anaérobie': 'Anaérobie', 'p:moussonné': 'Moussonné',
   'r:claire': 'Torréfaction claire', 'r:moyenne': 'Torréfaction moyenne', 'r:foncée': 'Torréfaction foncée',
 };
 const HAS = {
@@ -32,7 +32,7 @@ const HAS = {
   'i:bitter': ['son amertume', 'sa faible amertume'], 'i:body': ['son corps rond', 'son corps léger'], 'i:length': ['sa finale longue', 'sa finale courte'],
   'a:floral': 'son floral', 'a:fruity': 'son fruité', 'a:sour': 'son côté acidulé', 'a:green': 'son côté végétal', 'a:roasted': 'son côté torréfié',
   'a:spices': 'son côté épicé', 'a:nutty': 'ses notes de noisette et de cacao', 'a:sweet': 'son côté sucré',
-  'p:lavé': 'son process lavé', 'p:nature': 'son process nature', 'p:honey': 'son process honey', 'p:anaérobie': 'sa fermentation anaérobie',
+  'p:lavé': 'son process lavé', 'p:nature': 'son process nature', 'p:honey': 'son process honey', 'p:anaérobie': 'sa fermentation anaérobie', 'p:moussonné': 'son côté moussonné',
   'r:claire': 'sa torréfaction claire', 'r:moyenne': 'sa torréfaction moyenne', 'r:foncée': 'sa torréfaction foncée',
 };
 

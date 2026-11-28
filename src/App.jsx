@@ -5,7 +5,7 @@ import { explain } from './lib/errors.js';
 import { useNotebook } from './store/store.js';
 import { useSession } from './store/session.js';
 import { FeedbackProvider, Splash, TabBar, TopBar, Button, useFeedback } from './components/ui.jsx';
-import { cupFromDraft, currentCoffee, draftFromCup, newDraft, NAMES } from './model.js';
+import { cupFromDraft, currentPick, draftFromCup, lastOpenedDay, newDraft, NAMES } from './model.js';
 import { analyse, UNLOCK } from './taste.js';
 import { Auth, NewPassword } from './screens/Auth.jsx';
 import { Pair, Invite, JOIN_KEY, clearPendingCode } from './screens/Pair.jsx';
@@ -68,7 +68,10 @@ function Main({ member, mode, session }) {
   const [localMe, setLocalMe] = useState(() => read('cerise.person', 'valentin'));
   const me = mode === 'cloud' ? member.person : localMe;
   const [noter, setNoter] = useState(me);
-  const [activeId, setActiveId] = useState(() => read('cerise.active', null));
+  const [picked, setPicked] = useState(() => {
+    const v = read('cerise.active', null);
+    return typeof v === 'string' ? { id: v, day: null } : v;
+  });
   const [draftStore, setDraftStore] = useState(() => {
     const d = read('cerise.draft', null);
     return d && Date.now() - d.savedAt < DRAFT_TTL ? d : null;
@@ -85,14 +88,21 @@ function Main({ member, mode, session }) {
   const an = useMemo(() => (data ? analyse(data) : null), [data]);
 
   const coffeeById = (id) => data?.coffees.find((c) => c.id === id);
-  const active = (activeId && coffeeById(activeId)) || (data && currentCoffee(data));
+  // Le café choisi sur ce téléphone, sauf si un sachet plus récent du calendrier a été ouvert depuis (ici ou sur l'autre téléphone).
+  let pick = data ? currentPick(data) : { coffee: null, day: null };
+  const pickedCoffee = picked && coffeeById(picked.id);
+  if (pickedCoffee && !(picked.day && lastOpenedDay(data) > picked.day)) pick = { coffee: pickedCoffee, day: picked.day ?? null };
+  const active = pick.coffee;
+  const activeDay = pick.day;
   const draft = active && data
-    ? draftStore && draftStore.coffeeId === active.id && draftStore.person === noter && !draftStore.cupId ? draftStore : newDraft(data, active.id, noter)
+    ? draftStore && draftStore.coffeeId === active.id && draftStore.person === noter && (draftStore.day ?? null) === activeDay && !draftStore.cupId
+      ? draftStore
+      : newDraft(data, active.id, noter, activeDay)
     : null;
 
   const updateDraft = useCallback((patch) => {
     setDraftStore((prev) => {
-      const base = prev && prev.coffeeId === draft?.coffeeId && prev.person === draft?.person && !prev.cupId ? prev : draft;
+      const base = prev && prev.coffeeId === draft?.coffeeId && prev.person === draft?.person && (prev.day ?? null) === (draft?.day ?? null) && !prev.cupId ? prev : draft;
       const next = { ...base, ...patch, savedAt: Date.now() };
       write('cerise.draft', next);
       return next;
@@ -122,9 +132,9 @@ function Main({ member, mode, session }) {
 
   const ctx = {
     mode, me, noter, setNoter, data, an, actions: nb.actions, notebook: nb.notebook, members: nb.members || [],
-    draft, updateDraft, saveDraft,
+    draft, updateDraft, saveDraft, activeDay,
     setMe: (p) => { setLocalMe(p); write('cerise.person', p); },
-    setActive: (id) => { setActiveId(id); write('cerise.active', id); },
+    setActive: (id, day = null) => { const v = { id, day }; setPicked(v); write('cerise.active', v); },
     editCup: (cup) => { setEdit(draftFromCup(cup)); navigate('/noter/' + cup.id); },
   };
 
@@ -164,7 +174,7 @@ function Main({ member, mode, session }) {
       }
       break;
     }
-    default: screen = <Today key={(active?.id || '') + noter} ctx={ctx} coffee={active} />;
+    default: screen = <Today key={(active?.id || '') + noter + (activeDay || '')} ctx={ctx} coffee={active} />;
   }
 
   return (

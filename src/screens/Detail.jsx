@@ -30,7 +30,7 @@ export function Detail({ ctx, coffee, draft, updateDraft, onSaved, onDelete }) {
       </TopBar>
       <section className="stack page-pad">
         <div className="center-text">
-          <span className="cr-label">{editing ? `Corriger la tasse de ${NAMES[draft.person]}` : `Tasse de ${NAMES[draft.person]}`}</span>
+          <span className="cr-label">{editing ? `Corriger la tasse de ${NAMES[draft.person]}` : `Tasse de ${NAMES[draft.person]}`}{draft.day ? ` · jour ${draft.day}` : ''}</span>
           <h1 className="title">{coffee.name}</h1>
         </div>
         <div className="dial">

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CoffeeTile, Segmented, Button, Empty, Icon } from '../components/ui.jsx';
-import { hasCups, plural, shelf, verdictOf } from '../model.js';
+import { daysLabel, hasCups, openedDays, plural, shelf, verdictOf } from '../model.js';
 import { linkProps, navigate } from '../lib/nav.js';
 
 const FILTERS = [
@@ -10,17 +10,20 @@ const FILTERS = [
 
 export const tileCoffee = (data, an, c) => {
   const v = verdictOf(data, c.id, 'valentin'), m = verdictOf(data, c.id, 'manon');
-  return { ...c, toTaste: !hasCups(data, c.id), verdict: v ?? m, verdicts: { valentin: v, manon: m }, match: an.duo(c) };
+  return { ...c, roaster: c.days?.length ? daysLabel(c.days) : c.roaster, toTaste: !hasCups(data, c.id), verdict: v ?? m, verdicts: { valentin: v, manon: m }, match: an.duo(c) };
 };
 
 export function Shelf({ ctx }) {
   const { data, an } = ctx;
-  const [filter, setFilter] = useState('all');
+  const hasCalendar = data.coffees.some((c) => c.days?.length);
+  const [filter, setFilter] = useState(hasCalendar ? 'calendar' : 'all');
+  const filters = hasCalendar ? [{ label: 'Calendrier', value: 'calendar' }, ...FILTERS] : FILTERS;
+  const cases = data.coffees.reduce((n, c) => n + (c.days?.length || 0), 0);
   const [query, setQuery] = useState('');
   const list = shelf(data, { filter, query, matchOf: an.duo });
   const tasted = data.coffees.filter((c) => hasCups(data, c.id));
   const since = data.cups.length ? new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(new Date([...data.cups].sort((a, b) => a.at.localeCompare(b.at))[0].at)) : null;
-  const sortedByMatch = list.some((c) => an.duo(c) !== undefined) && !['valentin', 'manon'].includes(filter);
+  const sortedByMatch = list.some((c) => an.duo(c) !== undefined) && !['valentin', 'manon', 'calendar'].includes(filter);
 
   if (!data.coffees.length) {
     return (
@@ -42,8 +45,9 @@ export function Shelf({ ctx }) {
         <Icon name="search" size={20} />
         <input type="search" aria-label="Chercher un café" placeholder="Un café, une origine, une note…" value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
-      <Segmented label="Filtres" options={FILTERS} value={filter} onChange={setFilter} />
-      {sortedByMatch && <span className="muted">Trié par match duo</span>}
+      <Segmented label="Filtres" options={filters} value={filter} onChange={setFilter} />
+      {filter === 'calendar' ? <span className="muted">Dans l’ordre des cases · {openedDays(data).size} ouvertes sur {cases}</span>
+        : sortedByMatch && <span className="muted">Trié par match duo</span>}
       {!list.length && <p className="muted center">Aucun café ne correspond.</p>}
       <div className="grid">
         {list.map((c, i) => (

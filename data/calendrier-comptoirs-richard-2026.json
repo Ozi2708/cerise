@@ -1,0 +1,136 @@
+{
+  "collection": "Calendrier de l'Avent Comptoirs Richard 2026",
+  "source": "Dépliant « Coffret des fêtes, sélection de cafés » et fiches produit de comptoirsrichard.fr, lues le 28 novembre 2026. Les intensités (1 à 5) sont estimées d'après les descripteurs du dépliant et des fiches.",
+  "sachet": { "price": 2.46, "weight": 40 },
+  "coffees": [
+    {
+      "days": [1, 21], "name": "Assemblage des Comptoirs", "origin": "Amérique du Sud, Amérique centrale, Afrique",
+      "variety": "100 % Arabica", "roastFor": "espresso",
+      "roasterNotes": ["toasté", "cacaoté", "biscuit caramélisé", "pain d'épices"], "flecks": ["roasted", "nutty", "spices"],
+      "intensity": { "acid": 2, "sweet": 3, "bitter": 3, "body": 4, "length": 3 },
+      "url": "https://www.comptoirsrichard.fr/cafe-assemblage-des-comptoirs-1kg-7294.html"
+    },
+    {
+      "days": [2], "name": "Costa Rica Terroir Saints", "origin": "Costa Rica", "region": "Los Santos, San Ignacio de Acosta",
+      "variety": "Caturra rouge, Catuai rouge", "process": "lavé", "altitude": "1 400–1 700 m", "roastFor": "espresso",
+      "roasterNotes": ["chocolat", "praliné", "épices", "fruits"], "flecks": ["nutty", "sweet", "spices"],
+      "intensity": { "acid": 3, "sweet": 4, "bitter": 2, "body": 3, "length": 3 },
+      "url": "https://www.comptoirsrichard.fr/cafe-costa-rica-terroir-saints-250g-6954.html"
+    },
+    {
+      "days": [3], "name": "Rwanda Titus", "origin": "Rwanda", "region": "Kibumbwe, province du Sud",
+      "variety": "Bourbon rouge", "process": "lavé", "altitude": "1 700–2 100 m",
+      "roasterNotes": ["frais", "fruité", "cacao", "fève tonka", "massepain"], "flecks": ["fruity", "sour", "nutty"],
+      "intensity": { "acid": 4, "sweet": 3, "bitter": 2, "body": 2, "length": 3 },
+      "url": "https://www.comptoirsrichard.fr/cafe-rwanda-titus-250g-6950.html"
+    },
+    {
+      "days": [4], "name": "Guatemala Atitlán", "origin": "Guatemala", "region": "Atitlán, San Juan La Laguna", "producer": "Pasajquim Kape",
+      "variety": "Bourbon, Caturra, Catuai", "process": "lavé", "altitude": "1 470–1 720 m", "roastFor": "omni",
+      "roasterNotes": ["framboise fraîche", "grué de cacao"], "flecks": ["fruity", "sour", "nutty"],
+      "intensity": { "acid": 4, "sweet": 3, "bitter": 1, "body": 2, "length": 3 },
+      "url": "https://www.comptoirsrichard.fr/guatemala-atitlan-pasajquim-250g-web-7824.html"
+    },
+    {
+      "days": [5], "name": "Assemblage des Mokas", "origin": "Éthiopie", "region": "Kaffa et Sidamo", "variety": "100 % Arabica",
+      "roasterNotes": ["floral"], "flecks": ["floral"],
+      "intensity": { "acid": 4, "sweet": 3, "bitter": 1, "body": 2, "length": 3 }
+    },
+    {
+      "days": [6, 23], "name": "Café des Fêtes", "origin": "Amérique et Afrique", "variety": "100 % Arabica",
+      "roasterNotes": ["fruité", "gourmand"], "flecks": ["fruity", "sweet"],
+      "intensity": { "acid": 3, "sweet": 4, "bitter": 2, "body": 4, "length": 3 }
+    },
+    {
+      "days": [7, 22], "name": "Nicaragua SHG Quirragua", "origin": "Nicaragua", "region": "Jinotega",
+      "variety": "Typica, Bourbon, Caturra", "process": "lavé", "altitude": "1 500–2 000 m", "roastFor": "espresso",
+      "roasterNotes": ["cacao", "épices", "brioche à la cannelle"], "flecks": ["nutty", "spices", "sweet"],
+      "intensity": { "acid": 2, "sweet": 3, "bitter": 2, "body": 3, "length": 3 },
+      "url": "https://www.comptoirsrichard.fr/cafe-nicaragua-quirragua-shg-250g-6961.html"
+    },
+    {
+      "days": [8], "name": "République dominicaine Barahona", "origin": "République dominicaine", "region": "Barahona",
+      "variety": "Typica, Caturra", "process": "nature", "altitude": "600–1 100 m", "roastFor": "espresso",
+      "roasterNotes": ["toasté", "fruits à coque", "céréales grillées", "malt"], "flecks": ["roasted", "nutty", "sweet"],
+      "intensity": { "acid": 2, "sweet": 3, "bitter": 2, "body": 4, "length": 4 },
+      "url": "https://www.comptoirsrichard.fr/cafe-republique-dominicaine-don-jimenez-estate-250g-6948.html"
+    },
+    {
+      "days": [9, 18], "name": "Réserve Richard", "origin": "Amérique et Afrique", "variety": "100 % Arabica",
+      "roasterNotes": ["toasté", "puissant"], "flecks": ["roasted"],
+      "intensity": { "acid": 1, "sweet": 2, "bitter": 4, "body": 4, "length": 4 }
+    },
+    {
+      "days": [10], "name": "Papouasie-Nouvelle-Guinée Sigri", "origin": "Papouasie-Nouvelle-Guinée", "region": "Vallée de Wahgi", "producer": "Plantation Sigri",
+      "variety": "Typica", "process": "lavé", "altitude": "1 600 m", "roastFor": "espresso",
+      "roasterNotes": ["fruits jaunes", "cacao"], "flecks": ["fruity", "nutty"],
+      "intensity": { "acid": 3, "sweet": 3, "bitter": 2, "body": 4, "length": 3 },
+      "url": "https://www.comptoirsrichard.fr/cafe-papouasie-nouvelle-guinee-plantation-sigri-250g-6949.html"
+    },
+    {
+      "days": [11], "name": "Honduras Cerro Gacho", "origin": "Honduras", "region": "Montagnes de l'Ouest",
+      "variety": "Typica, Bourbon, Caturra", "process": "honey",
+      "roasterNotes": ["fruité", "toasté"], "flecks": ["fruity", "roasted"],
+      "intensity": { "acid": 3, "sweet": 3, "bitter": 2, "body": 3, "length": 3 },
+      "url": "https://www.comptoirsrichard.fr/honduras-shg-cerro-gacho-honey-250g-web-7912.html"
+    },
+    {
+      "days": [12], "name": "Grain de Zinc", "origin": "Amérique du Sud, Amérique centrale, Afrique de l'Est", "variety": "100 % Arabica",
+      "roast": "foncée", "roastFor": "espresso",
+      "roasterNotes": ["toasté", "caramel", "réglisse", "boisé"], "flecks": ["roasted", "sweet", "spices"],
+      "intensity": { "acid": 1, "sweet": 2, "bitter": 4, "body": 5, "length": 4 },
+      "url": "https://www.comptoirsrichard.fr/cafe-assemblage-grains-de-zinc-1kg-7293.html"
+    },
+    {
+      "days": [13], "name": "Brésil Terra Roxa", "origin": "Brésil", "region": "Bahia",
+      "variety": "Topazio, Mundo Novo, Catuai", "process": "lavé", "altitude": "1 000–1 200 m", "roastFor": "espresso",
+      "roasterNotes": ["floral", "noisette", "thé noir"], "flecks": ["floral", "nutty"],
+      "intensity": { "acid": 2, "sweet": 3, "bitter": 2, "body": 4, "length": 3 },
+      "url": "https://www.comptoirsrichard.fr/cafe-bresil-terra-roxa-250g-6951.html"
+    },
+    {
+      "days": [14], "name": "Inde Malabar moussonné", "origin": "Inde", "region": "Karnataka",
+      "process": "moussonné", "altitude": "1 000–1 500 m",
+      "roasterNotes": ["boisé", "sauvage", "iodé"], "flecks": ["other"],
+      "intensity": { "acid": 1, "sweet": 2, "bitter": 3, "body": 5, "length": 4 },
+      "url": "https://www.comptoirsrichard.fr/cafe-inde-malabar-moussone-aa-250g-6947.html"
+    },
+    {
+      "days": [15], "name": "Assemblage des Amériques", "origin": "Brésil, Pérou, Honduras", "variety": "100 % Arabica",
+      "roasterNotes": ["chocolaté", "soyeux"], "flecks": ["nutty"],
+      "intensity": { "acid": 2, "sweet": 3, "bitter": 2, "body": 3, "length": 3 }
+    },
+    {
+      "days": [16], "name": "Éthiopie Moka Yrgacheffe", "origin": "Éthiopie", "region": "Sidamo, Yirgacheffe",
+      "variety": "Moka (variétés anciennes)", "process": "lavé", "altitude": "1 800–2 200 m",
+      "roasterNotes": ["fleurs blanches", "fruits jaunes"], "flecks": ["floral", "fruity"],
+      "intensity": { "acid": 4, "sweet": 3, "bitter": 1, "body": 2, "length": 4 },
+      "url": "https://www.comptoirsrichard.fr/cafe-ethiopie-moka-yrgacheffe-250g-6960.html"
+    },
+    {
+      "days": [17], "name": "Colombie Las Planadas", "origin": "Colombie", "region": "Planadas, Tolima",
+      "variety": "Caturra rouge, Castillo, Colombia", "process": "lavé", "altitude": "1 600–2 000 m",
+      "roasterNotes": ["raisin blanc", "vanille", "sucré"], "flecks": ["sweet", "fruity"],
+      "intensity": { "acid": 3, "sweet": 4, "bitter": 2, "body": 3, "length": 4 },
+      "url": "https://www.comptoirsrichard.fr/cafe-colombie-las-planadas-a-la-voile-250g-7484.html"
+    },
+    {
+      "days": [19], "name": "Éthiopie Moka Sidamo", "origin": "Éthiopie", "region": "Sidamo",
+      "variety": "Moka (variétés anciennes)", "process": "lavé", "altitude": "1 500–1 800 m",
+      "roasterNotes": ["abricot", "fruits rouges", "mangue", "jasmin"], "flecks": ["fruity", "floral"],
+      "intensity": { "acid": 4, "sweet": 3, "bitter": 1, "body": 2, "length": 3 },
+      "url": "https://www.comptoirsrichard.fr/cafe-ethiopie-moka-sidamo-250g-6952.html"
+    },
+    {
+      "days": [20], "name": "Richard Premium", "origin": "Amérique, Afrique, Asie", "variety": "100 % Arabica",
+      "roasterNotes": ["céréales", "fruité"], "flecks": ["roasted", "fruity"],
+      "intensity": { "acid": 2, "sweet": 3, "bitter": 3, "body": 3, "length": 3 }
+    },
+    {
+      "days": [24], "name": "Café de Noël", "origin": "Éthiopie (Moka Harrar) et Colombie (Las Planadas)", "variety": "100 % Arabica",
+      "roasterNotes": ["chocolat", "biscuit", "attaque fruitée"], "flecks": ["nutty", "sweet", "fruity"],
+      "intensity": { "acid": 3, "sweet": 4, "bitter": 2, "body": 4, "length": 3 },
+      "url": "https://www.comptoirsrichard.fr/cafe-de-noel-des-comptoirs-2019-3486.html"
+    }
+  ]
+}

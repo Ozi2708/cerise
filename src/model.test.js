@@ -108,3 +108,41 @@ test('explication lisible et terrain commun', () => {
   const items = duoItems(a.profiles);
   assert.ok(Array.isArray(items.shared) && items.valentin.length > 0 && items.manon.length > 0);
 });
+
+// ---------- Calendrier de l'Avent ----------
+import { calendar, currentPick, dayFor, daysLabel, lastOpenedDay, nextDay, shelf as shelfOf } from './model.js';
+import { readFileSync } from 'node:fs';
+
+const advent = JSON.parse(readFileSync(new URL('../data/calendrier-comptoirs-richard-2026.json', import.meta.url)));
+const calCoffees = advent.coffees.map((c, i) => coffee('cal' + i, { ...c, roaster: 'Comptoirs Richard' }));
+const calData = (cups = []) => ({ coffees: calCoffees, cups });
+const idOfDay = (d) => calCoffees.find((c) => c.days.includes(d)).id;
+
+test('le calendrier couvre les 24 cases, une fois chacune', () => {
+  const days = calendar(calData()).map((x) => x.day);
+  assert.deepEqual(days, Array.from({ length: 24 }, (_, i) => i + 1));
+  assert.equal(calCoffees.length, 20);
+  assert.equal(daysLabel([1, 21]), 'Jour 1 et 21');
+});
+test('sans tasse, on commence au jour 1', () => {
+  const p = currentPick(calData());
+  assert.equal(p.day, 1);
+  assert.equal(p.coffee.name, 'Assemblage des Comptoirs');
+});
+test('on suit le dernier sachet ouvert, même ouvert sur l’autre téléphone', () => {
+  const cups = [{ ...cup(idOfDay(1), 'valentin', 7, 1), day: 1 }, { ...cup(idOfDay(2), 'manon', 6, 2), day: 2 }];
+  assert.equal(lastOpenedDay(calData(cups)), 2);
+  assert.equal(currentPick(calData(cups)).day, 2);
+  assert.equal(nextDay(calData(cups), 2).day, 3);
+});
+test('un café en double reprend la case déjà ouverte', () => {
+  const nica = calCoffees.find((c) => c.days.includes(7));
+  assert.equal(dayFor(calData(), nica), 7);
+  assert.equal(dayFor(calData([{ ...cup(nica.id, 'valentin', 8, 7), day: 22 }]), nica), 22);
+});
+test('le filtre Calendrier range les cafés dans l’ordre des cases', () => {
+  const names = shelfOf(calData(), { filter: 'calendar' }).map((c) => c.name);
+  assert.equal(names[0], 'Assemblage des Comptoirs');
+  assert.equal(names.at(-1), 'Café de Noël');
+});
+test('process moussonné reconnu', () => assert.equal(normProcess('Monsooned Malabar'), 'moussonné'));

@@ -13,11 +13,13 @@ const coffeeIn = (r) => ({
   process: r.process, altitude: r.altitude, roast: r.roast, roastFor: r.roast_for, roasterNotes: r.roaster_notes || [],
   flecks: r.flecks || [], intensity: r.intensity, flavored: r.flavored, roastedOn: r.roasted_on || '', price: r.price === null ? null : Number(r.price),
   weight: r.weight_g, url: r.url, rebuy: r.rebuy, favorite: r.favorite, wishlist: r.wishlist, createdAt: r.created_at,
+  days: r.days || [], collection: r.collection || '',
 });
 const COFFEE_COLS = {
   name: 'name', roaster: 'roaster', origin: 'origin', region: 'region', producer: 'producer', variety: 'variety', process: 'process',
   altitude: 'altitude', roast: 'roast', roastFor: 'roast_for', roasterNotes: 'roaster_notes', flecks: 'flecks', intensity: 'intensity',
   flavored: 'flavored', roastedOn: 'roasted_on', price: 'price', weight: 'weight_g', url: 'url', rebuy: 'rebuy', favorite: 'favorite', wishlist: 'wishlist',
+  days: 'days', collection: 'collection',
 };
 const coffeeOut = (c) => {
   const out = {};
@@ -27,12 +29,12 @@ const coffeeOut = (c) => {
 const cupIn = (r) => ({
   id: r.id, coffeeId: r.coffee_id, person: r.person, verdict: r.verdict, drink: r.drink, milk: r.milk,
   settings: { grind: r.grind, strength: r.strength, volume: r.volume, temp: r.temp },
-  intensity: r.intensity, jar: r.jar, flecks: r.flecks, note: r.note, at: r.created_at,
+  intensity: r.intensity, jar: r.jar, flecks: r.flecks, note: r.note, at: r.created_at, day: r.day ?? null,
 });
 const cupOut = (c) => ({
   coffee_id: c.coffeeId, person: c.person, verdict: c.verdict, drink: c.drink, milk: c.milk ?? null,
   grind: c.settings.grind, strength: c.settings.strength, volume: c.settings.volume, temp: c.settings.temp,
-  intensity: c.intensity ?? null, jar: c.jar ?? null, flecks: c.flecks ?? null, note: c.note || '',
+  intensity: c.intensity ?? null, jar: c.jar ?? null, flecks: c.flecks ?? null, note: c.note || '', day: c.day ?? null,
 });
 
 // ---------- Base partagée ----------
@@ -87,7 +89,7 @@ function localBackend() {
   return {
     async load() { const s = get(); return { ...s, members: ['valentin', 'manon'] }; },
     async addCoffee(c) {
-      const coffee = { rebuy: false, favorite: false, wishlist: false, roasterNotes: [], flecks: [], ...c, id: uid(), createdAt: new Date().toISOString() };
+      const coffee = { rebuy: false, favorite: false, wishlist: false, roasterNotes: [], flecks: [], days: [], collection: '', ...c, id: uid(), createdAt: new Date().toISOString() };
       save((s) => ({ ...s, data: { ...s.data, coffees: [...s.data.coffees, coffee] } }));
       return coffee;
     },

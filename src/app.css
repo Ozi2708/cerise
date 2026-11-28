@@ -143,3 +143,5 @@ textarea { resize: none; }
 @media (prefers-reduced-motion: reduce) {
   .toast, .dialog, .waiting { animation: none; }
 }
+.calendar-bar { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 6px 18px; flex-wrap: wrap; }
+.muted.inline { display: inline; }
