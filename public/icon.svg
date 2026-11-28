@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="56%" r="46%"><stop offset="0" stop-color="#d9a15b" stop-opacity=".42"/><stop offset="1" stop-color="#d9a15b" stop-opacity="0"/></radialGradient>
+    <linearGradient id="coffee" x1="0" x2="1"><stop offset="0" stop-color="#1c0d05"/><stop offset=".45" stop-color="#3d1f0f"/><stop offset="1" stop-color="#1c0d05"/></linearGradient>
+    <linearGradient id="crema" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ebb46a"/><stop offset="1" stop-color="#c07d3e"/></linearGradient>
+    <clipPath id="in"><path d="M82 76 L87 276 Q90 312 122 314 L178 314 Q210 312 213 276 L218 76 Z"/></clipPath>
+  </defs>
+  <rect width="512" height="512" fill="#140d09"/>
+  <circle cx="256" cy="272" r="210" fill="url(#glow)"/>
+  <g transform="translate(256 266) scale(1.25) translate(-150 -197)">
+    <ellipse cx="150" cy="330" rx="118" ry="14" fill="#241912"/>
+    <g clip-path="url(#in)">
+      <rect x="70" y="112" width="160" height="230" fill="url(#coffee)"/>
+      <rect x="70" y="112" width="160" height="30" fill="url(#crema)"/>
+    </g>
+    <path d="M70 70 L76 280 Q80 322 120 324 L180 324 Q220 322 224 280 L230 70" fill="#f2e6d3" fill-opacity=".05" stroke="#f2e6d3" stroke-opacity=".7" stroke-width="5" stroke-linejoin="round"/>
+    <ellipse cx="150" cy="73" rx="80" ry="6" fill="none" stroke="#f2e6d3" stroke-opacity=".7" stroke-width="4"/>
+    <rect x="94" y="96" width="8" height="190" rx="4" fill="#f2e6d3" opacity=".16"/>
+  </g>
+</svg>

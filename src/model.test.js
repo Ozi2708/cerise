@@ -1,0 +1,110 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { bestCup, cupWeights, currentCoffee, daysSince, newDraft, normProcess, settingsHint, shelf, verdictOf, DEFAULT_SETTINGS } from './model.js';
+import { analyse, explainProfile, duoItems, profile, UNLOCK } from './taste.js';
+
+let n = 0;
+const cup = (coffeeId, person, verdict, day, grind = 5) => ({
+  id: 'c' + n++, coffeeId, person, verdict, drink: 'Espresso', note: '',
+  at: `2026-11-${String(day).padStart(2, '0')}T08:00:00.000Z`, settings: { ...DEFAULT_SETTINGS, grind },
+});
+const coffee = (id, extra = {}) => ({ id, name: id, createdAt: '2026-11-01T00:00:00Z', flecks: [], ...extra });
+
+const data = {
+  coffees: [coffee('a', { name: 'Guji Hambela', origin: 'Éthiopie' }), coffee('b', { name: 'Huila' })],
+  cups: [cup('a', 'valentin', 8, 17, 5), cup('a', 'valentin', 5, 15, 7), cup('a', 'manon', 7, 16, 6)],
+};
+
+test('verdict = moyenne arrondie par personne', () => {
+  assert.equal(verdictOf(data, 'a', 'valentin'), 7);
+  assert.equal(verdictOf(data, 'a', 'manon'), 7);
+  assert.equal(verdictOf(data, 'b', 'manon'), undefined);
+});
+test('réglage idéal = tasse la mieux notée', () => assert.equal(bestCup(data, 'a', 'valentin').settings.grind, 5));
+test('brouillon repris de la dernière tasse du café', () => {
+  assert.equal(newDraft(data, 'a', 'manon').settings.grind, 6);
+  const fresh = newDraft(data, 'b', 'manon');
+  assert.equal(fresh.verdict, 5);
+  assert.equal(fresh.settings.grind, 5, 'la mouture est un état de la machine : on garde la dernière');
+});
+test('café en cours', () => assert.equal(currentCoffee(data).id, 'a'));
+test('jours depuis torréfaction', () => {
+  assert.equal(daysSince('2026-11-02', new Date(2026, 10, 17)), 15);
+  assert.equal(daysSince('2026-12-02', new Date(2026, 10, 17)), undefined);
+  assert.equal(daysSince(''), undefined);
+});
+test('process normalisés', () => {
+  assert.equal(normProcess('Natural'), 'nature');
+  assert.equal(normProcess('Washed'), 'lavé');
+  assert.equal(normProcess('Lavé'), 'lavé');
+  assert.equal(normProcess('Anaerobic natural'), 'anaérobie');
+  assert.equal(normProcess('Red Honey'), 'honey');
+});
+test('recherche sans accents et filtre par personne', () => {
+  assert.deepEqual(shelf(data, { query: 'ethiopie' }).map((c) => c.id), ['a']);
+  assert.deepEqual(shelf(data, { filter: 'manon' }).map((c) => c.id), ['a']);
+});
+test('les tasses qui suivent un changement de mouture comptent moins', () => {
+  const w = cupWeights(data);
+  const [first, afterChange] = [...data.cups].sort((a, b) => a.at.localeCompare(b.at));
+  assert.equal(w[first.id], 1);
+  assert.equal(w[afterChange.id], 0.5);
+});
+test('conseil de mouture après une tasse ratée', () => {
+  assert.match(settingsHint(data, 'a', 4, { ...DEFAULT_SETTINGS, grind: 9 }), /mouture 5/);
+  assert.equal(settingsHint(data, 'a', 8, { ...DEFAULT_SETTINGS, grind: 9 }), null);
+});
+
+// Un palais simulé : Valentin adore le fruité et l'acidité, déteste l'amertume. Manon aime le corps, pas l'acidité.
+function palate() {
+  const coffees = [];
+  const cups = [];
+  const specs = [
+    { flecks: ['fruity', 'floral'], intensity: { acid: 5, sweet: 3, bitter: 1, body: 2, length: 4 }, process: 'Natural', roast: 'claire', v: 9, m: 4 },
+    { flecks: ['fruity'], intensity: { acid: 4, sweet: 3, bitter: 2, body: 2, length: 3 }, process: 'Washed', roast: 'claire', v: 8, m: 5 },
+    { flecks: ['nutty', 'roasted'], intensity: { acid: 1, sweet: 3, bitter: 4, body: 5, length: 3 }, process: 'Natural', roast: 'foncée', v: 3, m: 9 },
+    { flecks: ['nutty', 'sweet'], intensity: { acid: 2, sweet: 4, bitter: 3, body: 4, length: 3 }, process: 'Washed', roast: 'moyenne', v: 5, m: 8 },
+    { flecks: ['fruity', 'sweet'], intensity: { acid: 3, sweet: 4, bitter: 2, body: 3, length: 4 }, process: 'Honey', roast: 'moyenne', v: 8, m: 7 },
+    { flecks: ['roasted'], intensity: { acid: 1, sweet: 2, bitter: 5, body: 4, length: 2 }, process: 'Washed', roast: 'foncée', v: 2, m: 6 },
+  ];
+  specs.forEach((s, i) => {
+    coffees.push(coffee('k' + i, { flecks: s.flecks, intensity: s.intensity, process: s.process, roast: s.roast }));
+    cups.push(cup('k' + i, 'valentin', s.v, i + 1), cup('k' + i, 'manon', s.m, i + 1));
+  });
+  coffees.push(coffee('new-fruity', { flecks: ['fruity', 'floral'], intensity: { acid: 5, sweet: 3, bitter: 1, body: 2, length: 4 }, process: 'nature', roast: 'claire' }));
+  coffees.push(coffee('new-dark', { flecks: ['roasted', 'nutty'], intensity: { acid: 1, sweet: 3, bitter: 5, body: 5, length: 3 }, process: 'lavé', roast: 'foncée' }));
+  return { coffees, cups };
+}
+
+test('le profil se débloque au 5e café', () => {
+  const d = palate();
+  assert.equal(profile(d, 'valentin').count, 6);
+  assert.ok(profile(d, 'valentin').active);
+  const partial = { ...d, cups: d.cups.filter((c) => c.person !== 'manon' || c.coffeeId < 'k4') };
+  assert.equal(profile(partial, 'manon').count, UNLOCK - 1);
+  assert.equal(profile(partial, 'manon').active, false);
+  assert.equal(analyse(partial).duo(d.coffees[0]), undefined);
+});
+
+test('le match suit les goûts de chacun', () => {
+  const d = palate();
+  const a = analyse(d);
+  const fruity = d.coffees.find((c) => c.id === 'new-fruity');
+  const dark = d.coffees.find((c) => c.id === 'new-dark');
+  assert.ok(a.match(fruity, 'valentin') > 70, 'Valentin aime le fruité : ' + a.match(fruity, 'valentin'));
+  assert.ok(a.match(dark, 'valentin') < 30, 'Valentin fuit le torréfié : ' + a.match(dark, 'valentin'));
+  assert.ok(a.match(dark, 'manon') > a.match(fruity, 'manon'));
+  assert.equal(a.duo(fruity), Math.min(a.match(fruity, 'valentin'), a.match(fruity, 'manon')));
+  assert.match(a.reason(fruity), /Valentin/);
+});
+
+test('explication lisible et terrain commun', () => {
+  const d = palate();
+  const a = analyse(d);
+  const text = explainProfile(a.profiles.valentin, 'tu');
+  assert.match(text, /^Tu aimes /);
+  assert.match(text, /Tu évites /);
+  assert.match(explainProfile(a.profiles.manon, 'Manon'), /^Manon aime /);
+  const items = duoItems(a.profiles);
+  assert.ok(Array.isArray(items.shared) && items.valentin.length > 0 && items.manon.length > 0);
+});
