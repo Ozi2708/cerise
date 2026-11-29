@@ -1,10 +1,11 @@
-import { CoffeeTile, Cup, DuoCups, PersonDot, Radar } from '../components/ui.jsx';
+import { CoffeeTile, Cup, DuoCups, PersonDot, Radar, useFirstTime } from '../components/ui.jsx';
 import { NAMES, PEOPLE, hasCups, verdictOf } from '../model.js';
 import { UNLOCK, duoItems, explainProfile, idealIntensity } from '../taste.js';
-import { navigate } from '../lib/nav.js';
+import { openCoffee } from '../lib/nav.js';
 
 export function Duo({ ctx }) {
   const { data, an, me } = ctx;
+  const enter = useFirstTime('duo');
   const { profiles } = an;
   const ready = profiles.valentin.active && profiles.manon.active;
   const items = ready ? duoItems(profiles) : null;
@@ -67,9 +68,9 @@ export function Duo({ ctx }) {
         <section>
           <h2 className="cr-label">{ready ? 'Vos cafés, du plus partagé au moins partagé' : 'Les cafés que vous avez goûtés tous les deux'}</h2>
           {ranked.map((c) => (
-            <CoffeeTile key={c.id} variant="row" onClick={() => navigate('/cafe/' + c.id)}
+            <div key={c.id} className="vt-item" data-cafe={c.id}><CoffeeTile variant="row" animate={enter} onClick={openCoffee(c.id)}
               note={PEOPLE.map((p) => `${NAMES[p]} ${verdictOf(data, c.id, p) ?? '–'}`).join(' · ')}
-              coffee={{ ...c, verdict: verdictOf(data, c.id, 'valentin') ?? verdictOf(data, c.id, 'manon'), match: an.duo(c) }} />
+              coffee={{ ...c, verdict: verdictOf(data, c.id, 'valentin') ?? verdictOf(data, c.id, 'manon'), match: an.duo(c) }} /></div>
           ))}
         </section>
       )}

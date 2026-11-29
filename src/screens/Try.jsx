@@ -1,10 +1,11 @@
-import { Button, CoffeeTile, Icon } from '../components/ui.jsx';
+import { Button, CoffeeTile, Icon, useFirstTime } from '../components/ui.jsx';
 import { NAMES, PEOPLE, hasCups, other, verdictOf } from '../model.js';
-import { linkProps, navigate } from '../lib/nav.js';
+import { linkProps, openCoffee } from '../lib/nav.js';
 
 /** À essayer : ce que l'un a goûté et pas l'autre, et votre liste de cafés à acheter. */
 export function Try({ ctx }) {
   const { data, an } = ctx;
+  const enter = useFirstTime('essayer');
   const forPerson = (p) => data.coffees
     .filter((c) => verdictOf(data, c.id, p) === undefined && verdictOf(data, c.id, other(p)) !== undefined)
     .map((c) => ({ c, m: an.match(c, p), v: verdictOf(data, c.id, other(p)) }))
@@ -25,9 +26,9 @@ export function Try({ ctx }) {
           <section key={p}>
             <h2 className="cr-label">À faire goûter à {NAMES[p]}</h2>
             {rows.map(({ c, m, v }) => (
-              <CoffeeTile key={c.id} variant="row" onClick={() => navigate('/cafe/' + c.id)}
+              <div key={c.id} className="vt-item" data-cafe={c.id}><CoffeeTile variant="row" animate={enter} onClick={openCoffee(c.id)}
                 note={`${NAMES[other(p)]} l’a noté ${v}/9${m !== undefined ? ` · match ${NAMES[p]} ${m} %` : ''}`}
-                coffee={{ ...c, verdict: v }} />
+                coffee={{ ...c, verdict: v }} /></div>
             ))}
           </section>
         );
@@ -36,9 +37,9 @@ export function Try({ ctx }) {
       <section>
         <h2 className="cr-label">Notre liste</h2>
         {list.length ? list.map((c) => (
-          <CoffeeTile key={c.id} variant="row" onClick={() => navigate('/cafe/' + c.id)}
+          <div key={c.id} className="vt-item" data-cafe={c.id}><CoffeeTile variant="row" animate={enter} onClick={openCoffee(c.id)}
             note={[c.roaster, c.origin, c.process].filter(Boolean).join(' · ') || 'À goûter ensemble'}
-            coffee={{ ...c, toTaste: true, match: an.duo(c) }} />
+            coffee={{ ...c, toTaste: true, match: an.duo(c) }} /></div>
         )) : <p className="muted">Un café repéré chez un torréfacteur ou un ami ? Ajoute-le ici, Cerise estimera votre match avant que vous l’achetiez.</p>}
       </section>
       <Button size="lg" block variant="ghost" href="/photo?liste=1" {...linkProps('/photo?liste=1')} icon={<Icon name="plus" />}>Ajouter un café à essayer</Button>

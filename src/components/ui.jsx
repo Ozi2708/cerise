@@ -57,6 +57,19 @@ export function TopBar({ fallback = '/', title, children }) {
   );
 }
 
+// ---------- Entrées en scène ----------
+const seen = new Set();
+/**
+ * Vrai la première fois que `key` s'affiche pendant la session. Les entrées animées (verse, cascade
+ * de l'étagère) ne rejouent pas à chaque retour d'une fiche, sinon elles masquent le verre qui revient.
+ */
+export function useFirstTime(key) {
+  const ref = useRef(null);
+  if (ref.current?.key !== key) ref.current = { key, first: !seen.has(key) };
+  useEffect(() => { seen.add(key); }, [key]);
+  return ref.current.first;
+}
+
 const TABS = [
   { path: '/', label: 'Aujourd’hui', icon: 'cup' },
   { path: '/etagere', label: 'Étagère', icon: 'shelf' },
@@ -75,6 +88,7 @@ export function TabBar() {
         ) : (
           <a key={t.path} href={t.path} aria-current={path === t.path ? 'page' : undefined}
             onClick={(e) => { e.preventDefault(); goTab(t.path); }}>
+            {path === t.path && <span className="tab-ind" aria-hidden="true" />}
             <Icon name={t.icon} size={24} />
             {t.label}
           </a>

@@ -58,7 +58,7 @@ export function Coffee({ ctx, coffee }) {
           <span className="cr-label">{[daysLabel(coffee.days), coffee.roaster].filter(Boolean).join(' · ')}</span>
           <h1 className="display">{coffee.name}</h1>
           <span className="muted">{[coffee.origin, coffee.region, coffee.process, coffee.variety, coffee.altitude, age !== undefined && 'J+' + age].filter(Boolean).join(' · ')}</span>
-          <Cup size={230} verdict={marks[0]?.value} empty={!cups.length} steam={cups.length > 0} flecks={aromas.map(([f]) => f)} marks={marks}
+          <Cup className="hero-glass" size={230} verdict={marks[0]?.value} empty={!cups.length} steam={cups.length > 0} flecks={aromas.map(([f]) => f)} marks={marks}
             label={cups.length ? `Tasse du ${coffee.name} : ` + marks.map((m) => `${NAMES[m.person]} ${m.value} sur 9`).join(', ') : 'Café à goûter'} />
           <div className="row center">
             {marks.find((m) => m.person === 'valentin') && <PersonDot person="valentin" score={verdictOf(data, coffee.id, 'valentin')} />}

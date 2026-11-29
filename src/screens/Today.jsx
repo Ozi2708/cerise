@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CupDial, Knob, Segmented, HoldButton, Button, IconButton, Empty, WhoToggle, Icon } from '../components/ui.jsx';
+import { CupDial, Knob, Segmented, HoldButton, Button, IconButton, Empty, WhoToggle, Icon, useFirstTime } from '../components/ui.jsx';
 import { DRINKS, NAMES, STRENGTHS, TEMPS, bestCup, calendar, daysSince, nextDay, openedDays, other, sameSettings, settingsHint } from '../model.js';
 import { UNLOCK } from '../taste.js';
 import { linkProps, navigate } from '../lib/nav.js';
@@ -9,6 +9,8 @@ export function Today({ ctx, coffee }) {
   const { data, draft, updateDraft, saveDraft, noter, setNoter, notebook, members, an, mode, activeDay, setActive } = ctx;
   const [celebrate, setCelebrate] = useState(false);
   const [pourKey, setPourKey] = useState(0);
+  // La verse joue à l'arrivée d'un sachet, pas à chaque retour sur l'accueil. « Rejouer la verse » la relance.
+  const pour = useFirstTime('verse:' + (coffee?.id || '') + ':' + (activeDay || ''));
   const [hint, setHint] = useState(null);
 
   if (!coffee) {
@@ -86,7 +88,7 @@ export function Today({ ctx, coffee }) {
 
       <div className="dial">
         <CupDial value={draft.verdict} onChange={(verdict) => { updateDraft({ verdict }); setHint(null); }}
-          flecks={draft.flecks || coffee.flecks} pourKey={pourKey} celebrate={celebrate} size={340} label={'Verdict de ' + NAMES[noter]} />
+          flecks={draft.flecks || coffee.flecks} pour={pour || pourKey > 0} pourKey={pourKey} celebrate={celebrate} size={340} label={'Verdict de ' + NAMES[noter]} />
       </div>
       <div className="row center">
         <span className="muted">Glisse le doigt de haut en bas pour noter</span>

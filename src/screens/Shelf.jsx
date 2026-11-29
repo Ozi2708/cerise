@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { CoffeeTile, Segmented, Button, Empty, Icon } from '../components/ui.jsx';
+import { CoffeeTile, Segmented, Button, Empty, Icon, useFirstTime } from '../components/ui.jsx';
 import { daysLabel, hasCups, openedDays, plural, shelf, verdictOf } from '../model.js';
-import { linkProps, navigate } from '../lib/nav.js';
+import { linkProps, navigate, openCoffee } from '../lib/nav.js';
 
 const FILTERS = [
   { label: 'Tous', value: 'all' }, { label: 'À racheter', value: 'rebuy' }, { label: 'Favoris', value: 'favorite' },
@@ -20,6 +20,11 @@ export function Shelf({ ctx }) {
   const filters = hasCalendar ? [{ label: 'Calendrier', value: 'calendar' }, ...FILTERS] : FILTERS;
   const cases = data.coffees.reduce((n, c) => n + (c.days?.length || 0), 0);
   const [query, setQuery] = useState('');
+  // La cascade joue à la première visite et à chaque changement de filtre, pas au retour d'une fiche.
+  const first = useFirstTime('etagere');
+  const [picked, setPicked] = useState(false);
+  const cascade = first || picked;
+  const pick = (f) => { setPicked(true); setFilter(f); };
   const list = shelf(data, { filter, query, matchOf: an.duo });
   const tasted = data.coffees.filter((c) => hasCups(data, c.id));
   const since = data.cups.length ? new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(new Date([...data.cups].sort((a, b) => a.at.localeCompare(b.at))[0].at)) : null;
@@ -45,13 +50,15 @@ export function Shelf({ ctx }) {
         <Icon name="search" size={20} />
         <input type="search" aria-label="Chercher un café" placeholder="Un café, une origine, une note…" value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
-      <Segmented label="Filtres" options={filters} value={filter} onChange={setFilter} />
+      <Segmented label="Filtres" options={filters} value={filter} onChange={pick} />
       {filter === 'calendar' ? <span className="muted">Dans l’ordre des cases · {openedDays(data).size} ouvertes sur {cases}</span>
         : sortedByMatch && <span className="muted">Trié par match duo</span>}
       {!list.length && <p className="muted center">Aucun café ne correspond.</p>}
       <div className="grid">
         {list.map((c, i) => (
-          <CoffeeTile key={c.id} delay={Math.min(i, 8) * 60} onClick={() => navigate('/cafe/' + c.id)} coffee={tileCoffee(data, an, c)} />
+          <div key={(cascade ? filter : '') + c.id} className="vt-item" data-cafe={c.id}>
+            <CoffeeTile delay={Math.min(i, 8) * 60} animate={cascade} onClick={openCoffee(c.id)} coffee={tileCoffee(data, an, c)} />
+          </div>
         ))}
       </div>
     </section>

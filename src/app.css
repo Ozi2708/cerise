@@ -97,6 +97,9 @@ textarea { resize: none; }
 .tabs { position: fixed; z-index: 10; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; display: flex; justify-content: space-around; align-items: center; padding: 8px 4px var(--safe-bottom); background: var(--espresso-raised); border-top: 1px solid var(--line); }
 .tabs a { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 64px; min-height: 48px; justify-content: center; font-size: 11px; line-height: 14px; font-weight: 600; color: var(--milk-muted); }
 .tabs a[aria-current] { color: var(--milk); }
+.tabs a { position: relative; }
+/* Trait crème au-dessus de l'onglet actif ; il glisse d'un onglet à l'autre. */
+.tab-ind { position: absolute; top: -9px; left: 50%; width: 24px; height: 3px; margin-left: -12px; border-radius: 0 0 3px 3px; background: var(--crema); view-transition-name: tab-ind; }
 .tabs a.fab { min-width: 0; width: 60px; height: 60px; margin-top: -30px; border-radius: 999px; background: var(--crema); color: var(--on-crema); box-shadow: var(--glow-crema); }
 .topbar { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 10px 8px 6px; background: var(--espresso); }
 .topbar-title { font: 600 15px/20px var(--font-sans); text-align: center; }
@@ -140,8 +143,54 @@ textarea { resize: none; }
 .shot.filled { border-style: solid; border-color: var(--crema); }
 .shot.filled .cr-label { position: absolute; bottom: 0; left: 0; right: 0; padding: 8px; background: #140d09cc; color: var(--milk); text-align: center; }
 
+/* Transitions entre écrans (View Transitions de Chrome). lib/nav.js pose le type de mouvement
+   sur <html data-motion> le temps de la transition. */
+:root { --dur-screen: calc(var(--dur-base) * 1.5); --dur-hero: calc(var(--dur-base) * 2); --screen-shift: 28%; --tab-shift: 12%; --sheet-shift: 10%; }
+.vt-item { display: contents; }
+.tabs { view-transition-name: tabbar; }
+::view-transition-group(*) { animation-duration: var(--dur-screen); animation-timing-function: var(--ease-out); }
+::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--dur-screen); animation-timing-function: var(--ease-out); }
+html[data-motion]::view-transition-old(root), html[data-motion]::view-transition-new(root) { mix-blend-mode: normal; }
+
+/* Écran suivant : il arrive de la droite, l'ancien recule un peu vers la gauche. */
+html[data-motion="forward"]::view-transition-old(root) { animation-name: screen-out; --to: calc(var(--screen-shift) * -0.4); }
+html[data-motion="forward"]::view-transition-new(root) { animation-name: screen-in; --from: var(--screen-shift); }
+html[data-motion="back"]::view-transition-old(root) { animation-name: screen-out; --to: var(--screen-shift); z-index: 1; }
+html[data-motion="back"]::view-transition-new(root) { animation-name: screen-in; --from: calc(var(--screen-shift) * -0.4); }
+/* Entre onglets : même geste, plus court, dans le sens de la barre. */
+html[data-motion="tab-next"]::view-transition-old(root) { animation-name: screen-out; --to: calc(var(--tab-shift) * -1); }
+html[data-motion="tab-next"]::view-transition-new(root) { animation-name: screen-in; --from: var(--tab-shift); }
+html[data-motion="tab-prev"]::view-transition-old(root) { animation-name: screen-out; --to: var(--tab-shift); }
+html[data-motion="tab-prev"]::view-transition-new(root) { animation-name: screen-in; --from: calc(var(--tab-shift) * -1); }
+/* Feuilles (photo, fiche, tasse) : elles montent du bas et redescendent au retour. */
+html[data-motion="sheet-up"]::view-transition-old(root) { animation-name: sheet-under; }
+html[data-motion="sheet-up"]::view-transition-new(root) { animation-name: sheet-in; }
+html[data-motion="sheet-down"]::view-transition-old(root) { animation-name: sheet-out; z-index: 1; }
+html[data-motion="sheet-down"]::view-transition-new(root) { animation-name: sheet-back; }
+
+/* Fondu enchaîné : l'ancien écran disparaît avant que le nouveau n'apparaisse, jamais deux textes l'un sur l'autre. */
+@keyframes screen-in { from { transform: translateX(var(--from)); opacity: 0; filter: blur(6px); } 30% { opacity: 0; } }
+@keyframes screen-out { 35%, to { opacity: 0; } to { transform: translateX(var(--to)); filter: blur(4px); } }
+@keyframes sheet-in { from { transform: translateY(var(--sheet-shift)); opacity: 0; } 30% { opacity: 0; } }
+@keyframes sheet-out { 35%, to { opacity: 0; } to { transform: translateY(var(--sheet-shift)); } }
+@keyframes sheet-under { 35%, to { opacity: 0; } to { transform: scale(.96); filter: blur(4px); } }
+@keyframes sheet-back { from { transform: scale(.96); opacity: 0; filter: blur(4px); } 30% { opacity: 0; } }
+
+/* Le verre d'un café vole de sa tuile jusqu'à la fiche, et y retourne. */
+::view-transition-group(cafe-glass) { z-index: 2; animation-duration: var(--dur-hero); }
+::view-transition-old(cafe-glass), ::view-transition-new(cafe-glass) { animation-duration: var(--dur-hero); }
+/* La barre d'onglets reste en place pendant que l'écran glisse ; son trait suit l'onglet choisi. */
+::view-transition-group(tabbar) { z-index: 3; }
+::view-transition-group(tab-ind) { z-index: 4; animation-timing-function: var(--ease-spring); }
+/* Vers une fiche ou une feuille, la barre descend hors de l'écran avec son trait, et remonte au retour. */
+::view-transition-old(tabbar):only-child, ::view-transition-old(tab-ind):only-child { animation-name: bar-out; }
+::view-transition-new(tabbar):only-child, ::view-transition-new(tab-ind):only-child { animation-name: bar-in; }
+@keyframes bar-out { to { transform: translateY(var(--tabs-h)); } }
+@keyframes bar-in { from { transform: translateY(var(--tabs-h)); } }
+
 @media (prefers-reduced-motion: reduce) {
   .toast, .dialog, .waiting { animation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 .calendar-bar { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 6px 18px; flex-wrap: wrap; }
 .muted.inline { display: inline; }
