@@ -4,6 +4,7 @@ const CODES = {
   ALREADY_MEMBER: 'Ce compte a déjà un carnet.',
   INVALID_CODE: 'Ce code ne correspond à aucun carnet. Vérifie les 6 caractères.',
   NOTEBOOK_FULL: 'Ce carnet a déjà ses deux membres.',
+  NOTEBOOK_NOT_EMPTY: 'Ton carnet contient déjà des cafés ou des tasses : il ne peut pas être remplacé par un autre.',
   BAD_PERSON: 'Choisis qui tu es.',
   NO_API_KEY: "La lecture des paquets n'est pas encore branchée : il manque la clé Claude dans Supabase (secret ANTHROPIC_API_KEY).",
   BAD_API_KEY: 'La clé Claude enregistrée dans Supabase est refusée. Remplace le secret ANTHROPIC_API_KEY.',

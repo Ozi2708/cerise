@@ -51,6 +51,7 @@ Node.js 22.12 ou plus (exigé par Vite 8).
 
 - `notebooks` (code d'invitation, machine, `grind_steps`), `members` (un compte → un carnet, `person` = `valentin` | `manon`), `coffees` (fiche, `days int[]` = cases du calendrier, `collection`), `cups` (`person`, `verdict` 1–9, boisson, lait, `grind`, `strength` 1–5, `volume`, `temp`, `intensity`, `jar`, `flecks`, `note`, `day` = case d'où vient la tasse).
 - RPC `create_notebook(p_person)` et `join_notebook(p_code)` ; `my_notebook()` sert aux règles RLS. Realtime sur `coffees`, `cups`, `members`.
+- `join_notebook` accepte aussi quelqu'un qui a créé un carnet par erreur : si son carnet est vide (aucun café, aucune tasse, seul dedans), il est supprimé et la personne rejoint celui du code ; sinon `NOTEBOOK_NOT_EMPTY`. Dans l'app, `JoinCard` (Pair.jsx) le propose sur l'accueil, l'étagère et le profil tant que `ctx.alone` est vrai ; l'appartenance est relue au retour au premier plan.
 - Auth : e-mail et mot de passe, confirmation d'e-mail désactivée, Site URL = https://cerise-beta.vercel.app.
 - Ne lance jamais de requête qui modifie ou supprime des données du vrai carnet sans l'accord de Val.
 

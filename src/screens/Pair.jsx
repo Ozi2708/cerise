@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase.js';
 import { explain } from '../lib/errors.js';
 import { navigate } from '../lib/nav.js';
 import { Button, DuoCups, PersonDot, useFeedback } from '../components/ui.jsx';
-import { NAMES } from '../model.js';
+import { NAMES, other } from '../model.js';
 
 export const JOIN_KEY = 'cerise.join';
 export const pendingCode = () => { try { return localStorage.getItem(JOIN_KEY) || ''; } catch { return ''; } };
@@ -45,17 +45,18 @@ export function Pair({ email, onPaired, onSignOut }) {
       <p className="muted center">Connecté avec {email}</p>
       {mode === 'choose' && (
         <section className="stack">
-          <h1 className="display">Qui es-tu ?</h1>
-          <p>Tu crées le carnet, puis tu donnes le code à l’autre.</p>
+          <h1 className="display">Votre carnet</h1>
+          <p>Un seul carnet pour vous deux. Si l’autre utilise déjà Cerise, rejoins son carnet avec son code : vous aurez les mêmes cafés.</p>
+          <Button size="lg" block onClick={() => setMode('join')}>J’ai un code d’invitation</Button>
+          <span className="cr-label">Personne n’a encore de carnet ? Crée-le</span>
           <div className="pick-person">
             {['valentin', 'manon'].map((p) => (
               <button key={p} type="button" className="card person-card" disabled={busy} onClick={() => create(p)}>
                 <PersonDot person={p} />
-                <span className="muted">Je crée notre carnet</span>
+                <span className="muted">Créer le carnet</span>
               </button>
             ))}
           </div>
-          <Button variant="ghost" size="lg" block onClick={() => setMode('join')}>J’ai reçu un code</Button>
         </section>
       )}
       {mode === 'join' && (
@@ -73,6 +74,42 @@ export function Pair({ email, onPaired, onSignOut }) {
       {error && <p className="error" role="alert">{error}</p>}
       <Button variant="quiet" onClick={onSignOut}>Changer de compte</Button>
     </main>
+  );
+}
+
+/**
+ * Rejoindre le carnet de l'autre quand on en a créé un par erreur : proposé tant que son propre carnet
+ * est vide et qu'on y est seul. Le carnet vide est supprimé, on retrouve les cafés de l'autre.
+ */
+export function JoinCard({ me, onJoined }) {
+  const { toast } = useFeedback();
+  const partner = other(me);
+  const [code, setCode] = useState(pendingCode());
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  async function join(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    const { data, error: err } = await supabase.rpc('join_notebook', { p_code: code });
+    if (err) { setBusy(false); return setError(explain(err)); }
+    clearPendingCode();
+    toast(`Carnet rejoint. Bienvenue, ${NAMES[data]}.`);
+    navigate('/', { replace: true });
+    await onJoined?.();
+  }
+  return (
+    <form className="card stack tight" onSubmit={join}>
+      <span className="cr-label">{NAMES[partner]} a déjà un carnet ?</span>
+      <p className="muted">Entre son code pour rejoindre son carnet et retrouver ses cafés. Ton carnet vide sera supprimé.</p>
+      <label className="field">
+        <span className="cr-label">Code à 6 caractères</span>
+        <input className="code-input" value={code} maxLength={8} autoCapitalize="characters" autoComplete="off" spellCheck="false"
+          onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="8YA3DB" />
+      </label>
+      <Button type="submit" block disabled={busy || code.replace(/\s/g, '').length < 6}>{busy ? 'Un instant…' : `Rejoindre le carnet de ${NAMES[partner]}`}</Button>
+      {error && <p className="error" role="alert">{error}</p>}
+    </form>
   );
 }
 

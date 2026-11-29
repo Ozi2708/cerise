@@ -5,6 +5,7 @@ import { DRINKS, NAMES, bestCup, calendar, daysSince, nextDay, openedDays, other
 import { UNLOCK } from '../taste.js';
 import { linkProps, navigate } from '../lib/nav.js';
 import { InstallCard } from './Profile.jsx';
+import { JoinCard } from './Pair.jsx';
 
 export function Today({ ctx, coffee }) {
   const { data, draft, updateDraft, saveDraft, noter, setNoter, notebook, members, an, mode, activeDay, setActive, level } = ctx;
@@ -16,12 +17,15 @@ export function Today({ ctx, coffee }) {
 
   if (!coffee) {
     return (
+      <>
+      {ctx.alone && <div className="page-pad"><JoinCard me={ctx.me} onJoined={ctx.onJoined} /></div>}
       <Empty title="Ton étagère est vide" actions={<>
         <Button size="lg" block {...linkProps('/photo')} href="/photo" icon={<Icon name="camera" />}>Photographier le paquet</Button>
         <Button size="lg" block variant="ghost" {...linkProps('/fiche')} href="/fiche">Saisir à la main</Button>
       </>}>
         Ajoute le café qui est dans la machine pour noter ta première tasse.
       </Empty>
+      </>
     );
   }
 

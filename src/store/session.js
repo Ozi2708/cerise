@@ -27,6 +27,11 @@ export function useSession() {
     setMember((prev) => (prev && data && prev.notebook_id === data.notebook_id && prev.person === data.person ? prev : data || null));
   }, [userId]);
   useEffect(() => { loadMember(); }, [loadMember]);
+  useEffect(() => {
+    const onShow = () => { if (document.visibilityState === 'visible') loadMember(); };
+    document.addEventListener('visibilitychange', onShow);
+    return () => document.removeEventListener('visibilitychange', onShow);
+  }, [loadMember]);
 
   let status = 'loading';
   if (session === null) status = 'out';

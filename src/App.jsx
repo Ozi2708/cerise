@@ -47,7 +47,8 @@ function CloudApp() {
   if (s.status === 'out') return <Auth />;
   if (s.status === 'error') return <Failure error={s.error} retry={s.reloadMember} signOut={s.signOut} />;
   if (s.status === 'unpaired') return <Pair email={s.session.user.email} onPaired={s.reloadMember} onSignOut={s.signOut} />;
-  return <Main member={s.member} mode="cloud" session={s} />;
+  // Un autre carnet = un autre écran : brouillon, sachet choisi et cache repartent de zéro.
+  return <Main key={s.member.notebook_id} member={s.member} mode="cloud" session={s} />;
 }
 
 function Failure({ error, retry, signOut }) {
@@ -82,9 +83,11 @@ function Main({ member, mode, session }) {
   const [prefill, setPrefill] = useState(null);
 
   useEffect(() => { setNoter(me); }, [me]);
+  // Une invitation reçue reste proposée tant que son carnet est vide : on peut encore rejoindre l'autre.
+  const alone = mode === 'cloud' && !!nb.data && !nb.data.coffees.length && !nb.data.cups.length && (nb.members || []).length <= 1;
   useEffect(() => {
-    if (mode === 'cloud') clearPendingCode();
-  }, [mode]);
+    if (mode === 'cloud' && nb.data && !alone) clearPendingCode();
+  }, [mode, nb.data, alone]);
 
   const data = nb.data;
   const an = useMemo(() => (data ? analyse(data) : null), [data]);
@@ -134,7 +137,7 @@ function Main({ member, mode, session }) {
 
   const ctx = {
     mode, me, noter, setNoter, data, an, actions: nb.actions, notebook: nb.notebook, members: nb.members || [],
-    draft, updateDraft, saveDraft, activeDay, level,
+    draft, updateDraft, saveDraft, activeDay, level, alone, onJoined: session?.reloadMember,
     setLevel: (l) => { setLevel(l); write('cerise.level', l); },
     setMe: (p) => { setLocalMe(p); write('cerise.person', p); },
     setActive: (id, day = null) => { const v = { id, day }; setPicked(v); write('cerise.active', v); },

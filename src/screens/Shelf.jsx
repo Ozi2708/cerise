@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CoffeeTile, Segmented, Button, Empty, Icon, useFirstTime } from '../components/ui.jsx';
 import { daysLabel, hasCups, openedDays, plural, shelf, verdictOf } from '../model.js';
 import { linkProps, navigate, openCoffee } from '../lib/nav.js';
+import { JoinCard } from './Pair.jsx';
 
 const FILTERS = [
   { label: 'Tous', value: 'all' }, { label: 'À racheter', value: 'rebuy' }, { label: 'Favoris', value: 'favorite' },
@@ -32,9 +33,12 @@ export function Shelf({ ctx }) {
 
   if (!data.coffees.length) {
     return (
-      <Empty title="Rien sur l’étagère" actions={<Button size="lg" block href="/photo" {...linkProps('/photo')} icon={<Icon name="camera" />}>Photographier un paquet</Button>}>
-        Chaque café que vous goûtez vient se ranger ici, avec vos verdicts.
-      </Empty>
+      <>
+        {ctx.alone && <div className="page-pad"><JoinCard me={ctx.me} onJoined={ctx.onJoined} /></div>}
+        <Empty title="Rien sur l’étagère" actions={<Button size="lg" block href="/photo" {...linkProps('/photo')} icon={<Icon name="camera" />}>Photographier un paquet</Button>}>
+          Chaque café que vous goûtez vient se ranger ici, avec vos avis.
+        </Empty>
+      </>
     );
   }
   return (

@@ -5,6 +5,7 @@ import { NOTATION_MODES, NAMES, other } from '../model.js';
 import { useInstall, isAndroid } from '../lib/install.js';
 import { explain } from '../lib/errors.js';
 import { linkProps } from '../lib/nav.js';
+import { JoinCard } from './Pair.jsx';
 
 const HIDE_INSTALL = 'cerise.install.hidden';
 
@@ -58,6 +59,7 @@ export function Profile({ ctx, session }) {
     <>
       <TopBar fallback="/" title="Réglages" />
       <section className="stack page-pad">
+        {ctx.alone && <JoinCard me={me} onJoined={ctx.onJoined} />}
         <section className="card">
           <span className="cr-label">Sur ce téléphone</span>
           {mode === 'cloud' ? (
