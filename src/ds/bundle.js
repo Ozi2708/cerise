@@ -51,6 +51,7 @@
   var SURFACE = [272, 232, 192, 152, 112];
   function gradY(v) { return SURFACE[levelOf(v)]; }
 
+  var HEART = 'M150 58 C137 49 131 41 136 34 C141 28 148 30 150 35 C152 30 159 28 164 34 C169 41 163 49 150 58 Z';
   var GLASS_OUT = 'M70 70 L76 280 Q80 322 120 324 L180 324 Q220 322 224 280 L230 70';
   var GLASS_IN = 'M82 76 L87 276 Q90 312 122 314 L178 314 Q210 312 213 276 L218 76 Z';
   var FLECK_X = [100, 196, 128, 170, 112, 186];
@@ -152,6 +153,38 @@
     var level = levelOf(val);
     var look = LEVELS[level].look;
     var pourKey = p.pourKey || 0;
+    // Which way the verdict last moved. Worked out during render, so the slower, springier timing
+    // (.is-up / .is-down) applies to the very change that triggered it.
+    var moved = useRef({ level: level, from: level, dir: '', n: 0 });
+    if (moved.current.level !== level) {
+      moved.current = { level: level, from: moved.current.level, dir: level > moved.current.level ? 'up' : 'down', n: moved.current.n + 1 };
+    }
+    var mv = moved.current;
+    var fxBack = null, fxFront = null;
+    if (mv.dir === 'up') {
+      // Up: the machine pours again. The streams reach the old surface and the coffee rises over them.
+      var reach = SURFACE[mv.from] + 8;
+      fxBack = h('g', { key: 'repour-' + mv.n, className: 'cr-repour', 'aria-hidden': true },
+        h('g', { className: 'cr-repour-spout' },
+          h('rect', { x: 124, y: -10, width: 52, height: 24, rx: 8, style: { fill: tok('espresso-high') } }),
+          h('rect', { x: 138, y: 10, width: 8, height: 10, rx: 2, style: { fill: tok('line') } }),
+          h('rect', { x: 154, y: 10, width: 8, height: 10, rx: 2, style: { fill: tok('line') } })),
+        h('g', { className: 'cr-repour-streams', style: { fill: tok('crema-3') } },
+          h('rect', { x: 140, y: 20, width: 4, height: reach - 20, rx: 2 }),
+          h('rect', { x: 156, y: 20, width: 4, height: reach - 20, rx: 2 })));
+      // J'adore: a heart forms in the steam.
+      if (mv.level === 4) fxFront = h('path', { key: 'heart-' + mv.n, className: 'cr-heart', d: HEART, 'aria-hidden': true, style: { fill: tok('milk') } });
+    } else if (mv.dir === 'down') {
+      // Down: the coffee drops with a small slosh. Down to Bof or below, a sugar cube goes in to save it.
+      var surf = SURFACE[mv.level];
+      var sugar = mv.level <= 1;
+      fxFront = h('g', { key: 'drop-' + mv.n, className: cx('cr-drop', sugar && 'is-sugar'), 'aria-hidden': true },
+        sugar ? h('rect', { className: 'cr-sugar', x: 142, y: 4, width: 16, height: 14, rx: 3, strokeWidth: 1, style: { fill: tok('porcelain'), stroke: tok('porcelain-shade'), '--fall': (surf - 16) + 'px' } }) : null,
+        h('ellipse', { className: 'cr-ripple', cx: 150, cy: surf, rx: 14, ry: 2.5, strokeWidth: 1.5, style: { fill: 'none', stroke: tok('latte-1') } }),
+        sugar ? [-1, 0, 1].map(function (k) {
+          return h('circle', { key: k, className: 'cr-splash', cx: 150 + k * 6, cy: surf - 2, r: 2.4, style: { fill: tok('crema-2'), '--sx': (k * 12) + 'px' } });
+        }) : null);
+    }
     function setLevel(l) {
       var n = LEVELS[Math.min(4, Math.max(0, l))].value;
       if (n === val) return;
@@ -185,10 +218,11 @@
       }
     };
     return h('svg', Object.assign({
-      viewBox: '0 0 358 380', width: width, height: Math.round(width * 380 / 358), className: cx('cr-dial', p.className)
+      viewBox: '0 0 358 380', width: width, height: Math.round(width * 380 / 358), className: cx('cr-dial', mv.dir && 'is-' + mv.dir, p.className)
     }, attrs),
       cupDefs(id, look),
       h('rect', { key: 'foc', x: 8, y: 8, width: 342, height: 364, rx: 28, className: 'cr-focus' }),
+      fxBack,
       h('g', { key: 'cup-' + pourKey }, cupBody(id, { look: look, level: level, pour: pour, flecks: p.flecks, steam: LOOKS[look].steam, glow: true, celebrate: !!p.celebrate })),
       h('g', { key: 'grad' }, graduation(val, 'g')),
       // The mark and the word ride up and down with the coffee surface.
@@ -197,7 +231,8 @@
         h('g', { key: 'word-' + pourKey, className: pour ? 'cr-p cr-num-in' : '' },
           h('g', { className: cx('cr-num', p.celebrate && 'is-on') },
             h('text', { x: 262, y: lines.length > 1 ? -3 : 6, fontSize: 17, fontWeight: 700, style: { fill: tok('milk'), fontFamily: tok('font-display') } },
-              lines.map(function (t, i) { return h('tspan', { key: i, x: 262, dy: i ? 20 : 0 }, t); }))))));
+              lines.map(function (t, i) { return h('tspan', { key: i, x: 262, dy: i ? 20 : 0 }, t); }))))),
+      fxFront);
   }
 
   /* ---------- Cup (static) ---------- */

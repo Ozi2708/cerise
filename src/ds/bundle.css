@@ -70,6 +70,29 @@ body { margin: 0; font-family: var(--font-sans); background: var(--espresso); co
 .cr-lvl { transition: transform var(--dur-base, 220ms) var(--ease-in-out, cubic-bezier(0.77, 0, 0.175, 1)); }
 .cr-tr { transition: opacity var(--dur-base, 220ms) var(--ease-in-out, cubic-bezier(0.77, 0, 0.175, 1)), transform var(--dur-base, 220ms) var(--ease-in-out, cubic-bezier(0.77, 0, 0.175, 1)), fill var(--dur-base, 220ms) ease, stroke var(--dur-base, 220ms) ease; }
 .cr-stop { transition: stop-color var(--dur-base, 220ms) ease; }
+/* When the verdict changes, the coffee moves on a spring (Apple-style, duration 0.5 s, bounce 0.3, sampled
+   with linear(): it settles in 585 ms with a 4.6 % slosh). Up: the machine pours first, the coffee follows. */
+.cr-dial { --spring-slosh: linear(0, 0.0189, 0.0686, 0.1396, 0.224, 0.3155, 0.409, 0.5006, 0.5875, 0.6676, 0.7399, 0.8036, 0.8585, 0.9049, 0.9432, 0.9741, 0.9982, 1.0163, 1.0294, 1.0382, 1.0434, 1.0457, 1.0458, 1.0442, 1.0414, 1.0378, 1.0338, 1.0295, 1.0252, 1.0211, 1.0172, 1.0137, 1.0106, 1.0078, 1.0055, 1.0035, 1); }
+.cr-dial.is-up .cr-lvl, .cr-dial.is-down .cr-lvl { transition: transform 585ms var(--spring-slosh); }
+.cr-dial.is-up .cr-tr, .cr-dial.is-down .cr-tr, .cr-dial.is-up .cr-stop, .cr-dial.is-down .cr-stop, .cr-dial.is-up .cr-tick, .cr-dial.is-down .cr-tick { transition-duration: 585ms; }
+.cr-dial.is-up .cr-lvl, .cr-dial.is-up .cr-tr, .cr-dial.is-up .cr-stop, .cr-dial.is-up .cr-tick { transition-delay: 150ms; }
+/* Re-pour: the spout shows, the streams run down (clip reveal), then their tail falls into the glass. */
+.cr-repour-spout { opacity: 0; animation: cr-spout 1000ms var(--ease-out, ease-out) both; }
+.cr-repour-streams { clip-path: inset(0 0 100% 0); animation: cr-repour 880ms var(--ease-out, ease-out) both; }
+@keyframes cr-spout { 0% { opacity: 0; } 15%, 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes cr-repour { 0% { clip-path: inset(0 0 100% 0); } 22%, 70% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(100% 0 0 0); } }
+/* Down: a ripple once the coffee has settled; with sugar, the cube falls, splashes and melts. */
+.cr-ripple { opacity: 0; transform-box: fill-box; transform-origin: center; animation: cr-ripple 600ms var(--ease-out, ease-out) 420ms both; }
+.cr-drop.is-sugar .cr-ripple { animation-delay: 650ms; }
+.cr-sugar { transform-box: fill-box; transform-origin: center; animation: cr-sugar-fall 300ms linear 350ms both, cr-sugar-melt 700ms var(--ease-out, ease-out) 650ms forwards; }
+.cr-splash { opacity: 0; animation: cr-splash 450ms var(--ease-out, ease-out) 650ms both; }
+@keyframes cr-ripple { 0% { opacity: 0; transform: scaleX(0.9); } 10% { opacity: 0.9; } 100% { opacity: 0; transform: scaleX(3.2); } }
+@keyframes cr-sugar-fall { 0% { opacity: 0; transform: translateY(0); } 10% { opacity: 1; } 100% { opacity: 1; transform: translateY(var(--fall)); } }
+@keyframes cr-sugar-melt { from { opacity: 1; transform: translateY(var(--fall)); } to { opacity: 0; transform: translateY(calc(var(--fall) + 14px)) scale(0.8); } }
+@keyframes cr-splash { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 50% { transform: translate(var(--sx), -16px); } 100% { opacity: 0; transform: translate(calc(var(--sx) * 1.4), 2px); } }
+/* J'adore: a heart rises in the steam and fades. */
+.cr-heart { opacity: 0; transform-box: fill-box; transform-origin: center; animation: cr-heart 1400ms var(--ease-out, ease-out) 600ms both; }
+@keyframes cr-heart { 0% { opacity: 0; transform: translateY(8px) scale(0.9); } 30% { opacity: 0.55; } 100% { opacity: 0; transform: translateY(-26px) scale(1.05); } }
 .cr-p.cr-col { animation: cr-col 3000ms var(--ease-pour, ease-out) 300ms both; }
 .cr-crm { transform-box: fill-box; transform-origin: 50% 0; }
 .cr-crm-in { animation: cr-crm 2600ms var(--ease-out, ease-out) 1400ms both; }
@@ -133,6 +156,7 @@ button.cr-tile-row { background: transparent; border: 0; border-bottom: 1px soli
   .cr-btn, .cr-seg-opt, .cr-fleck, .cr-fleck svg, .cr-knob-ind, .cr-arc-draw, .cr-hold, .cr-hold-done, .cr-mark, .cr-lvl,
   .cr-p, .cr-crm-in, .cr-streams, .cr-drip, .cr-w1, .cr-w2, .cr-w3, .cr-wave, .cr-num, .cr-gauge,
   .cr-duo-l, .cr-duo-r, .cr-duo-meet, .cr-duo-txt, .cr-tile { animation: none !important; transition: none !important; }
+  .cr-repour, .cr-drop, .cr-heart { display: none; }
   /* The glass changes level without moving: the crema, halo and colours still fade, the coffee level jumps. */
   .cr-tr { transition-property: opacity, fill, stroke !important; }
 }
