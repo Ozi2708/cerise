@@ -1,15 +1,19 @@
 # Cerise
 
-Le carnet de café de Manon et Valentin. Web app installable (PWA) pensée pour un Pixel, en React + Vite, avec Supabase pour la base partagée.
+Le carnet de café de Manon et Valentin. Web app installable (PWA) pensée pour un Pixel, en React + Vite, avec Supabase pour la base partagée. En ligne : https://cerise-beta.vercel.app
 
 ## Lancer
+
+Node.js 22.12 ou plus.
 
     npm install
     npm run dev       # http://localhost:5173
     npm test          # règles métier et modèle de goût
     npm run build     # dossier dist/, déployé par Vercel
 
-`VITE_LOCAL=1 npm run dev` fait tourner l'app sans compte : les données restent sur l'appareil.
+Attention : `npm run dev` écrit dans le vrai carnet. `VITE_LOCAL=1 npm run dev` (PowerShell : `$env:VITE_LOCAL="1"; npm run dev`) fait tourner l'app sans compte, avec les données dans le navigateur.
+
+Consignes pour Claude Code : voir `CLAUDE.md`.
 
 ## Ce que fait la v1
 
@@ -23,6 +27,7 @@ Le carnet de café de Manon et Valentin. Web app installable (PWA) pensée pour 
 - **Terrain commun** : ce que chacun aime, ce que vous aimez à deux, ce qui vous sépare, radar des intensités préférées.
 - **À essayer** : les cafés que l'un a goûtés et pas l'autre, et votre liste de cafés repérés.
 - **Corriger ou supprimer** une tasse ou un café, avec confirmation. Copie des données en JSON.
+- **Calendrier de l'Avent** : chaque café garde ses numéros de case, Aujourd'hui suit le sachet en cours et propose le suivant (données dans `data/`).
 
 Côté téléphone : geste retour Android qui revient à l'écran précédent, plein écran installé, icône Android plein cadre, marge basse garantie au-dessus de la barre gestuelle, pas de carré bleu au toucher, mise à jour automatique de l'app installée, vibration à chaque cran.
 
@@ -30,7 +35,7 @@ Côté téléphone : geste retour Android qui revient à l'écran précédent, p
 
 - Projet `cerise` (`ariirdroxnxiirwfdlbo`, Irlande). Schéma et règles d'accès : `supabase/migrations/`.
 - Fonction `lire-paquet` (`supabase/functions/`) : elle a besoin du secret `ANTHROPIC_API_KEY` (Edge Functions → Secrets). Facultatif : `CLAUDE_MODEL`.
-- Authentication → URL Configuration : mettre l'adresse Vercel dans « Site URL » pour que les liens de confirmation reviennent dans l'app.
+- Authentication : Site URL = https://cerise-beta.vercel.app, confirmation d'e-mail désactivée.
 
 ## Organisation
 
