@@ -1,5 +1,5 @@
 import { Button, CoffeeTile, Icon, useFirstTime } from '../components/ui.jsx';
-import { NAMES, PEOPLE, hasCups, other, verdictOf } from '../model.js';
+import { NAMES, PEOPLE, hasCups, other, verdictOf, verdictWord } from '../model.js';
 import { linkProps, openCoffee } from '../lib/nav.js';
 
 /** À essayer : ce que l'un a goûté et pas l'autre, et votre liste de cafés à acheter. */
@@ -27,7 +27,7 @@ export function Try({ ctx }) {
             <h2 className="cr-label">À faire goûter à {NAMES[p]}</h2>
             {rows.map(({ c, m, v }) => (
               <div key={c.id} className="vt-item" data-cafe={c.id}><CoffeeTile variant="row" animate={enter} onClick={openCoffee(c.id)}
-                note={`${NAMES[other(p)]} l’a noté ${v}/9${m !== undefined ? ` · match ${NAMES[p]} ${m} %` : ''}`}
+                note={`Avis de ${NAMES[other(p)]} : ${verdictWord(v)}${m !== undefined ? ` · match ${NAMES[p]} ${m} %` : ''}`}
                 coffee={{ ...c, verdict: v }} /></div>
             ))}
           </section>

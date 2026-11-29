@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, PersonDot, Segmented, TopBar, useFeedback, Icon } from '../components/ui.jsx';
 import { Stepper } from '../components/rating.jsx';
-import { LEVELS, NAMES, other } from '../model.js';
+import { NOTATION_MODES, NAMES, other } from '../model.js';
 import { useInstall, isAndroid } from '../lib/install.js';
 import { explain } from '../lib/errors.js';
 import { linkProps } from '../lib/nav.js';
@@ -77,10 +77,10 @@ export function Profile({ ctx, session }) {
 
         <section className="card">
           <span className="cr-label">Notation</span>
-          <Segmented label="Notation" options={LEVELS} value={level} onChange={setLevel} />
+          <Segmented label="Notation" options={NOTATION_MODES} value={level} onChange={setLevel} />
           <p className="muted">{level === 'expert'
-            ? 'Note sur 9, intensités critère par critère, réglage de la machine toujours ouvert.'
-            : 'Ton avis en cinq mots, et trois questions faciles si tu veux en dire plus. Le mode Expert ajoute la note sur 9 et les intensités.'}</p>
+            ? 'Ton avis en cinq mots, puis les intensités et les cinq critères en détail. Le réglage de la machine reste ouvert.'
+            : 'Ton avis en cinq mots, et trois questions faciles si tu veux en dire plus. Le mode Expert ajoute les intensités et les cinq critères.'}</p>
           <p className="muted">Ce choix vaut pour ce téléphone. Les tasses restent les mêmes dans les deux modes.</p>
         </section>
 

@@ -1,7 +1,7 @@
 import { Cup, Knob, Button, PersonDot, AromaFleck, TopBar, IconButton, useFeedback, FAMILIES } from '../components/ui.jsx';
 import {
   DIMS, DIM_LABELS, DIM_WORDS, JAR_WORDS, MILK_DRINKS, NAMES, PEOPLE, STRENGTHS, aromaCounts, bestCup, coffeeIntensity, cupsOf,
-  dayFor, daysLabel, daysSince, jarOf, joinFr, verdictOf,
+  dayFor, daysLabel, daysSince, jarOf, joinFr, verdictOf, verdictWord,
 } from '../model.js';
 import { UNLOCK, band } from '../taste.js';
 import { navigate, reset } from '../lib/nav.js';
@@ -59,7 +59,7 @@ export function Coffee({ ctx, coffee }) {
           <h1 className="display">{coffee.name}</h1>
           <span className="muted">{[coffee.origin, coffee.region, coffee.process, coffee.variety, coffee.altitude, age !== undefined && 'J+' + age].filter(Boolean).join(' · ')}</span>
           <Cup className="hero-glass" size={230} verdict={marks[0]?.value} empty={!cups.length} steam={cups.length > 0} flecks={aromas.map(([f]) => f)} marks={marks}
-            label={cups.length ? `Tasse du ${coffee.name} : ` + marks.map((m) => `${NAMES[m.person]} ${m.value} sur 9`).join(', ') : 'Café à goûter'} />
+            label={cups.length ? `Tasse du ${coffee.name} : ` + marks.map((m) => `${NAMES[m.person]} : ${verdictWord(m.value)}`).join(', ') : 'Café à goûter'} />
           <div className="row center">
             {marks.find((m) => m.person === 'valentin') && <PersonDot person="valentin" score={verdictOf(data, coffee.id, 'valentin')} />}
             {duo !== undefined && (
@@ -107,7 +107,7 @@ export function Coffee({ ctx, coffee }) {
 
         {best && (
           <section className="card" aria-label="Réglage idéal">
-            <div className="row between"><h2 className="body-strong">Réglage idéal</h2><span className="muted">tasse de {NAMES[best.person]} à {best.verdict}/9</span></div>
+            <div className="row between"><h2 className="body-strong">Réglage idéal</h2><span className="muted">{NAMES[best.person]} : {verdictWord(best.verdict)}</span></div>
             <div className="knobs">
               <Knob label="Mouture" size={60} min={1} max={notebook.grindSteps} value={best.settings.grind} showMax readOnly />
               <Knob label="Arôme" size={60} min={1} max={5} value={best.settings.strength} words={STRENGTHS} readOnly />

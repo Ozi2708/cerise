@@ -1,11 +1,11 @@
 import { CupDial, Segmented, HoldButton, AromaFleck, TopBar, WhoToggle, Button, FAMILIES, useFeedback } from '../components/ui.jsx';
 import { MachineSettings, Stepper, VerdictPicker } from '../components/rating.jsx';
-import { DIMS, DIM_LABELS, DIM_WORDS, DRINKS, JAR, MILKS, MILK_DRINKS, NAMES, SIMPLE_DIMS, SIMPLE_WORDS, bestCup, coffeeIntensity, sameSettings } from '../model.js';
+import { DIMS, DIM_LABELS, DIM_WORDS, DRINKS, JAR, MILKS, MILK_DRINKS, NAMES, SIMPLE_DIMS, bestCup, coffeeIntensity, sameSettings } from '../model.js';
 import { back } from '../lib/nav.js';
 
 /**
- * Noter en détail. Simple : l'avis en cinq mots, puis amer, acide, corsé et les arômes si l'on veut.
- * Expert : la note sur 9, ce que tu sens critère par critère (intensités), ton avis sur chaque critère, les arômes.
+ * Noter en détail. L'avis en cinq mots pour tous. Simple : puis amer, acide, corsé et les arômes si l'on veut.
+ * Expert : ce que tu sens critère par critère (intensités), ton avis sur les cinq critères, les arômes.
  */
 export function Detail({ ctx, coffee, draft, updateDraft, onSaved, onDelete }) {
   const { data, notebook, setNoter, level } = ctx;
@@ -40,9 +40,9 @@ export function Detail({ ctx, coffee, draft, updateDraft, onSaved, onDelete }) {
           <h1 className="title">{coffee.name}</h1>
         </div>
         <div className="dial">
-          <CupDial readOnly words={expert ? undefined : SIMPLE_WORDS} value={draft.verdict} flecks={flecks} pour={false} size={220} label={'Verdict de ' + NAMES[draft.person]} />
+          <CupDial readOnly value={draft.verdict} flecks={flecks} pour={false} size={220} label={'Verdict de ' + NAMES[draft.person]} />
         </div>
-        <VerdictPicker level={level} value={draft.verdict} label={'Avis de ' + NAMES[draft.person]} onChange={(verdict) => updateDraft({ verdict })} />
+        <VerdictPicker value={draft.verdict} label={'Avis de ' + NAMES[draft.person]} onChange={(verdict) => updateDraft({ verdict })} />
 
         <section className="stack tight" aria-label="Ta boisson">
           <h2 className="cr-label">Ta boisson</h2>

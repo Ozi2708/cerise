@@ -2,10 +2,13 @@ import type * as React from 'react';
 
 export type AromaFamily = 'floral' | 'fruity' | 'sour' | 'green' | 'roasted' | 'spices' | 'nutty' | 'sweet' | 'other';
 export type Person = 'valentin' | 'manon';
-export type Look = 'low' | 'mid' | 'high';
+/** Allure du verre, une par niveau d'avis : pas pour moi, bof, correct, bon, j'adore. */
+export type Look = 'low' | 'meh' | 'mid' | 'good' | 'high';
+/** Les cinq niveaux d'avis et leur place sur l'échelle de 1 à 9 (7 et plus = aimé). */
+export interface VerdictLevel { value: 2 | 4 | 5 | 7 | 9; word: string; look: Look }
 
 export interface CupDialProps {
-  /** Verdict de 1 à 9. */
+  /** Verdict sur l'échelle de 1 à 9, affiché à son niveau (cinq niveaux) ; le glisser et le clavier écrivent 2, 4, 5, 7 ou 9. */
   value?: number;
   defaultValue?: number;
   onChange?: (value: number) => void;
@@ -15,11 +18,11 @@ export interface CupDialProps {
   pour?: boolean;
   /** Incrémenter pour rejouer la verse. */
   pourKey?: number;
-  /** Onde dans la crème et rebond du chiffre, juste après un enregistrement. */
+  /** Onde dans la crème et rebond du mot, juste après un enregistrement. */
   celebrate?: boolean;
   /** Affichage seul : la note se choisit ailleurs (boutons), la page défile par-dessus le verre. */
   readOnly?: boolean;
-  /** Neuf mots pour la note, de 1 à 9, à la place de VERDICTS (ex. le vocabulaire d'une notation simplifiée). */
+  /** Neuf mots pour la note, de 1 à 9, à la place de VERDICTS. */
   words?: string[];
   size?: number;
   label?: string;
@@ -110,7 +113,8 @@ export interface AromaFleckProps {
 }
 export declare function AromaFleck(props: AromaFleckProps): React.ReactElement;
 
-export interface PersonDotProps { person: Person; score?: number; compact?: boolean }
+/** `score` : un verdict de 1 à 9, affiché par le mot de son niveau, ou un texte déjà prêt. */
+export interface PersonDotProps { person: Person; score?: number | string; compact?: boolean }
 export declare function PersonDot(props: PersonDotProps): React.ReactElement;
 
 export interface DuoSide { person: Person; items: string[] }
@@ -137,6 +141,8 @@ declare global {
     Cerise: {
       CupDial: typeof CupDial; Cup: typeof Cup; Knob: typeof Knob; HoldButton: typeof HoldButton; Button: typeof Button;
       Segmented: typeof Segmented; AromaFleck: typeof AromaFleck; PersonDot: typeof PersonDot; DuoCups: typeof DuoCups; CoffeeTile: typeof CoffeeTile;
+      /** Le mot du niveau pour chaque verdict de 1 à 9. */
+      VERDICTS: string[]; LEVELS: VerdictLevel[];
     };
   }
 }

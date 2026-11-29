@@ -63,10 +63,13 @@ body { margin: 0; font-family: var(--font-sans); background: var(--espresso); co
 .cr-dial:focus-visible .cr-focus { opacity: 1; }
 .cr-dial[aria-readonly="true"] { touch-action: auto; cursor: default; }
 .cr-focus { opacity: 0; fill: none; stroke: var(--milk); stroke-width: 2; stroke-dasharray: 4 6; }
-.cr-tick { transition: stroke 200ms ease-out; }
+.cr-tick { transition: stroke var(--dur-base, 220ms) ease; }
 .cr-mark { transition: transform 180ms var(--ease-out, ease-out); }
-.cr-tr { transition: opacity 650ms var(--ease-out, ease-out), transform 650ms var(--ease-spring, ease-out), fill 650ms ease, stroke 650ms ease; }
-.cr-stop { transition: stop-color 800ms ease; }
+/* Changing the verdict: the coffee level, the mark and the word move on screen together (strong ease-in-out);
+   the crema, halo, steam and colours follow in the same time. Transitions, so a quick second choice retargets. */
+.cr-lvl { transition: transform var(--dur-base, 220ms) var(--ease-in-out, cubic-bezier(0.77, 0, 0.175, 1)); }
+.cr-tr { transition: opacity var(--dur-base, 220ms) var(--ease-in-out, cubic-bezier(0.77, 0, 0.175, 1)), transform var(--dur-base, 220ms) var(--ease-in-out, cubic-bezier(0.77, 0, 0.175, 1)), fill var(--dur-base, 220ms) ease, stroke var(--dur-base, 220ms) ease; }
+.cr-stop { transition: stop-color var(--dur-base, 220ms) ease; }
 .cr-p.cr-col { animation: cr-col 3000ms var(--ease-pour, ease-out) 300ms both; }
 .cr-crm { transform-box: fill-box; transform-origin: 50% 0; }
 .cr-crm-in { animation: cr-crm 2600ms var(--ease-out, ease-out) 1400ms both; }
@@ -101,7 +104,7 @@ button.cr-tile, button.cr-tile-row { width: 100%; font: inherit; cursor: pointer
 button.cr-tile-row { background: transparent; border: 0; border-bottom: 1px solid var(--line); text-align: left; }
 .cr-tile-name { margin: 0; font: 600 15px/20px var(--font-display); text-align: center; letter-spacing: -0.01em; }
 .cr-tile-sub { font: 500 12px/16px var(--font-sans); color: var(--milk-muted); text-align: center; }
-.cr-tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding-top: 10px; border-top: 1px solid var(--line); }
+.cr-tile-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding-top: 10px; border-top: 1px solid var(--line); }
 .cr-tile-pct { font: 600 16px/20px var(--font-display); color: var(--crema); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cr-tile-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--milk); text-decoration: none; min-width: 0; }
 .cr-tile-row .cr-tile-name { text-align: left; font-family: var(--font-sans); font-weight: 700; font-size: 15px; }
@@ -127,9 +130,11 @@ button.cr-tile-row { background: transparent; border: 0; border-bottom: 1px soli
 @keyframes cr-in-r { from { opacity: 0; transform: translateX(70px); } to { opacity: 1; transform: translateX(0); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .cr-btn, .cr-seg-opt, .cr-fleck, .cr-fleck svg, .cr-knob-ind, .cr-arc-draw, .cr-hold, .cr-hold-done, .cr-tick, .cr-mark, .cr-tr, .cr-stop,
+  .cr-btn, .cr-seg-opt, .cr-fleck, .cr-fleck svg, .cr-knob-ind, .cr-arc-draw, .cr-hold, .cr-hold-done, .cr-mark, .cr-lvl,
   .cr-p, .cr-crm-in, .cr-streams, .cr-drip, .cr-w1, .cr-w2, .cr-w3, .cr-wave, .cr-num, .cr-gauge,
   .cr-duo-l, .cr-duo-r, .cr-duo-meet, .cr-duo-txt, .cr-tile { animation: none !important; transition: none !important; }
+  /* The glass changes level without moving: the crema, halo and colours still fade, the coffee level jumps. */
+  .cr-tr { transition-property: opacity, fill, stroke !important; }
 }
 
 /* Entrances and fills ("--d" carries the stagger delay) */

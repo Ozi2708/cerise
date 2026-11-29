@@ -1,5 +1,8 @@
 import { CoffeeTile, Cup, DuoCups, PersonDot, Radar, useFirstTime } from '../components/ui.jsx';
-import { NAMES, PEOPLE, hasCups, verdictOf } from '../model.js';
+import { NAMES, PEOPLE, hasCups, verdictOf, verdictWord } from '../model.js';
+
+// Le verre de chacun se remplit à mesure des cafés notés, jusqu'au profil débloqué.
+const PROGRESS_LOOK = ['low', 'low', 'meh', 'mid', 'good', 'high'];
 import { UNLOCK, duoItems, explainProfile, idealIntensity } from '../taste.js';
 import { openCoffee } from '../lib/nav.js';
 
@@ -46,7 +49,7 @@ export function Duo({ ctx }) {
               const n = Math.min(UNLOCK, profiles[p].count);
               return (
                 <div key={p} className="progress-person">
-                  <Cup size={90} look={n >= UNLOCK ? 'high' : n >= 2 ? 'mid' : 'low'} empty={!n} ring={(100 * n) / UNLOCK} label={`${NAMES[p]} : ${n} sur ${UNLOCK}`} />
+                  <Cup size={90} look={PROGRESS_LOOK[Math.min(n, UNLOCK)]} empty={!n} ring={(100 * n) / UNLOCK} label={`${NAMES[p]} : ${n} sur ${UNLOCK}`} />
                   <PersonDot person={p} />
                   <span className="muted">{n}/{UNLOCK} cafés</span>
                 </div>
@@ -60,7 +63,7 @@ export function Duo({ ctx }) {
         <section className="card center-text">
           <h2 className="body-strong">Vos cafés préférés, en profil</h2>
           <Radar series={ideal} />
-          <span className="muted">La moyenne des cafés que chacun a notés 7 ou plus.</span>
+          <span className="muted">La moyenne des cafés que chacun a trouvés bons ou adorés.</span>
         </section>
       )}
 
@@ -69,7 +72,7 @@ export function Duo({ ctx }) {
           <h2 className="cr-label">{ready ? 'Vos cafés, du plus partagé au moins partagé' : 'Les cafés que vous avez goûtés tous les deux'}</h2>
           {ranked.map((c) => (
             <div key={c.id} className="vt-item" data-cafe={c.id}><CoffeeTile variant="row" animate={enter} onClick={openCoffee(c.id)}
-              note={PEOPLE.map((p) => `${NAMES[p]} ${verdictOf(data, c.id, p) ?? '–'}`).join(' · ')}
+              note={PEOPLE.map((p) => `${NAMES[p]} : ${verdictWord(verdictOf(data, c.id, p))}`).join(' · ')}
               coffee={{ ...c, verdict: verdictOf(data, c.id, 'valentin') ?? verdictOf(data, c.id, 'manon'), match: an.duo(c) }} /></div>
           ))}
         </section>

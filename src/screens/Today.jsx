@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CupDial, Segmented, HoldButton, Button, IconButton, Empty, WhoToggle, Icon, useFirstTime } from '../components/ui.jsx';
 import { MachineSettings, VerdictPicker } from '../components/rating.jsx';
-import { DRINKS, NAMES, SIMPLE_WORDS, bestCup, calendar, daysSince, nextDay, openedDays, other, sameSettings, settingsHint } from '../model.js';
+import { DRINKS, NAMES, bestCup, calendar, daysSince, nextDay, openedDays, other, sameSettings, settingsHint } from '../model.js';
 import { UNLOCK } from '../taste.js';
 import { linkProps, navigate } from '../lib/nav.js';
 import { InstallCard } from './Profile.jsx';
@@ -88,12 +88,12 @@ export function Today({ ctx, coffee }) {
 
       {/* Le verre montre la note ; elle se choisit au toucher juste dessous, la page défile par-dessus. */}
       <div className="dial">
-        <CupDial readOnly words={level === 'expert' ? undefined : SIMPLE_WORDS} value={draft.verdict} flecks={draft.flecks || coffee.flecks} pour={pour || pourKey > 0} pourKey={pourKey}
+        <CupDial readOnly value={draft.verdict} flecks={draft.flecks || coffee.flecks} pour={pour || pourKey > 0} pourKey={pourKey}
           celebrate={celebrate} size={300} label={'Verdict de ' + NAMES[noter]} />
       </div>
       <div className="stack tight">
-        <span className="cr-label center-text">{level === 'expert' ? 'Ta note' : 'Ton avis'}</span>
-        <VerdictPicker level={level} value={draft.verdict} label={'Avis de ' + NAMES[noter]}
+        <span className="cr-label center-text">Ton avis</span>
+        <VerdictPicker value={draft.verdict} label={'Avis de ' + NAMES[noter]}
           onChange={(verdict) => { updateDraft({ verdict }); setHint(null); }} />
         <div className="row center"><Button variant="quiet" onClick={() => setPourKey((k) => k + 1)}>Rejouer la verse</Button></div>
       </div>

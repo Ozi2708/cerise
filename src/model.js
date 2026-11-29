@@ -29,21 +29,26 @@ export const JAR = [
   { label: 'Trop', value: 'high' },
 ];
 export const JAR_WORDS = { low: 'pas assez', ok: 'juste bien', high: 'trop' };
-export const VERDICT_WORDS = ['Je déteste', 'Très désagréable', 'Désagréable', 'Plutôt non', 'Neutre', 'Plutôt bon', 'Bon', 'Très bon', 'J’adore'];
-
-/** Notation simple : cinq avis placés sur l'échelle de 1 à 9 du modèle de goût (7 et plus = aimé). */
-export const SIMPLE_VERDICTS = [
+/**
+ * L'avis en cinq niveaux, posés sur l'échelle de 1 à 9 que lit le modèle de goût (7 et plus = aimé).
+ * Une tasse entre deux niveaux s'affiche au plus proche. Le design system (LEVELS) suit la même table.
+ */
+export const VERDICT_LEVELS = [
   { label: 'Pas pour moi', value: 2 },
   { label: 'Bof', value: 4 },
   { label: 'Correct', value: 5 },
   { label: 'Bon', value: 7 },
   { label: 'J’adore', value: 9 },
 ];
+const LEVEL_OF = [0, 0, 1, 1, 2, 3, 3, 3, 4];
+/** Le niveau (0 à 4) d'un verdict de 1 à 9. */
+export const levelOf = (v) => LEVEL_OF[Math.min(9, Math.max(1, Math.round(v))) - 1];
+/** Le mot d'un verdict : « Bon ». */
+export const verdictWord = (v) => VERDICT_LEVELS[levelOf(v)].label;
+
 /** Les trois critères gardés en notation simple, avec leur nom de tous les jours. */
-/** Les mots affichés sur le verre en notation simple : les cinq avis, et les mots habituels entre eux. */
-export const SIMPLE_WORDS = VERDICT_WORDS.map((w, i) => SIMPLE_VERDICTS.find((o) => o.value === i + 1)?.label || w);
 export const SIMPLE_DIMS = [['bitter', 'Amer'], ['acid', 'Acide'], ['body', 'Corsé']];
-export const LEVELS = [{ label: 'Simple', value: 'simple' }, { label: 'Expert', value: 'expert' }];
+export const NOTATION_MODES = [{ label: 'Simple', value: 'simple' }, { label: 'Expert', value: 'expert' }];
 
 /** Le réglage de la machine en une ligne : « Mouture 5 sur 13 · arôme standard · 40 ml · température normale ». */
 export const settingsSummary = (s, grindSteps) =>
@@ -196,9 +201,9 @@ export function settingsHint(data, coffeeId, verdict, settings, excludeCupId) {
   const best = cupsOf(data, coffeeId).filter((c) => c.id !== excludeCupId).reduce((b, c) => (!b || c.verdict > b.verdict ? c : b), undefined);
   if (!best || best.verdict < verdict + 2) return null;
   const s = best.settings;
-  if (s.grind !== settings.grind) return `Avant d'abandonner ce café, essaie la mouture ${s.grind} : c'est celle de la tasse à ${best.verdict}/9.`;
-  if (s.strength !== settings.strength) return `Avant d'abandonner ce café, essaie l'arôme ${STRENGTHS[s.strength - 1]} : c'est celui de la tasse à ${best.verdict}/9.`;
-  if (s.volume !== settings.volume) return `Avant d'abandonner ce café, essaie ${s.volume} ml : c'est la quantité de la tasse à ${best.verdict}/9.`;
+  if (s.grind !== settings.grind) return `Avant d'abandonner ce café, essaie la mouture ${s.grind} : c'est celle de la tasse notée « ${verdictWord(best.verdict)} ».`;
+  if (s.strength !== settings.strength) return `Avant d'abandonner ce café, essaie l'arôme ${STRENGTHS[s.strength - 1]} : c'est celui de la tasse notée « ${verdictWord(best.verdict)} ».`;
+  if (s.volume !== settings.volume) return `Avant d'abandonner ce café, essaie ${s.volume} ml : c'est la quantité de la tasse notée « ${verdictWord(best.verdict)} ».`;
   return null;
 }
 

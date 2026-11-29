@@ -20,18 +20,36 @@
 
   var FAMILIES = { floral: 'Floral', fruity: 'Fruité', sour: 'Acidulé', green: 'Végétal', roasted: 'Torréfié', spices: 'Épicé', nutty: 'Noisette, cacao', sweet: 'Sucré', other: 'Autre' };
   var PEOPLE = { valentin: 'Valentin', manon: 'Manon' };
-  var VERDICTS = ['Je déteste', 'Très désagréable', 'Désagréable', 'Plutôt non', 'Neutre', 'Plutôt bon', 'Bon', 'Très bon', 'J’adore'];
+  // The verdict has five levels. They sit on the 1–9 scale the taste model reads (7 and up = liked);
+  // a verdict saved between two levels shows at the nearest one.
+  var LEVELS = [
+    { value: 2, word: 'Pas pour moi', look: 'low' },
+    { value: 4, word: 'Bof', look: 'meh' },
+    { value: 5, word: 'Correct', look: 'mid' },
+    { value: 7, word: 'Bon', look: 'good' },
+    { value: 9, word: 'J’adore', look: 'high' }
+  ];
+  var LEVEL_OF = [0, 0, 1, 1, 2, 3, 3, 3, 4];
+  function levelOf(v) { return LEVEL_OF[Math.min(9, Math.max(1, Math.round(v))) - 1]; }
+  var VERDICTS = LEVEL_OF.map(function (l) { return LEVELS[l].word; });
+  var LOOK_LEVEL = { low: 0, meh: 1, mid: 2, good: 3, high: 4 };
 
-  // The glass's look follows the verdict: thin, pale, broken crema when disliked; thick golden crema and steam when loved.
+  // The glass's look follows the verdict, one step per level: the coffee level, the crema's thickness and colour,
+  // the halo and the steam all rise together. Thin, pale, broken crema in a near-empty glass when disliked;
+  // a full glass, thick golden crema, warm halo and steam when loved.
   var LOOKS = {
-    low:       { c1: 'crema-pale-1', c2: 'crema-pale-2', liquid: 'crema-pale-3', glow: 'chill', glowOp: 0.6, crema: 0.25, tiger: 0.1, holes: 0.95, bub: 0.3, steam: 0 },
-    mid:       { c1: 'crema-mid-1', c2: 'crema-mid-2', liquid: 'coffee', glow: 'crema', glowOp: 0.35, crema: 0.5, tiger: 0.3, holes: 0.2, bub: 0.6, steam: 0.35 },
-    high:      { c1: 'crema-1', c2: 'crema-2', liquid: 'coffee', glow: 'crema', glowOp: 0.85, crema: 0.8, tiger: 0.5, holes: 0, bub: 0.9, steam: 0.6 },
+    low:       { c1: 'crema-pale-1', c2: 'crema-pale-2', liquid: 'crema-pale-3', glow: 'chill', glowOp: 0.7, crema: 0.2, tiger: 0.05, holes: 1, bub: 0.2, steam: 0 },
+    meh:       { c1: 'crema-mid-2', c2: 'crema-pale-2', liquid: 'coffee', glow: 'chill', glowOp: 0.25, crema: 0.35, tiger: 0.15, holes: 0.55, bub: 0.4, steam: 0 },
+    mid:       { c1: 'crema-mid-1', c2: 'crema-mid-2', liquid: 'coffee', glow: 'crema', glowOp: 0.3, crema: 0.5, tiger: 0.3, holes: 0.15, bub: 0.6, steam: 0.25 },
+    good:      { c1: 'crema-1', c2: 'crema-2', liquid: 'coffee', glow: 'crema', glowOp: 0.65, crema: 0.75, tiger: 0.45, holes: 0, bub: 0.85, steam: 0.55 },
+    high:      { c1: 'crema-1', c2: 'crema-2', liquid: 'coffee', glow: 'crema', glowOp: 1, crema: 1, tiger: 0.6, holes: 0, bub: 1, steam: 1 },
     ristretto: { c1: 'crema-1', c2: 'crema-3', liquid: 'coffee-deep', glow: 'crema', glowOp: 0, crema: 0.45, tiger: 0.5, holes: 0, bub: 0.6, steam: 0 },
     latte:     { c1: 'latte-1', c2: 'latte-1', liquid: 'latte-2', glow: 'crema', glowOp: 0, crema: 1, tiger: 0, holes: 0, bub: 0.6, steam: 0 }
   };
-  function bandOf(v) { return v <= 3 ? 'low' : (v <= 6 ? 'mid' : 'high'); }
-  function gradY(v) { return 300 - (v - 1) * 26; }
+  function bandOf(v) { return LEVELS[levelOf(v)].look; }
+  // Coffee surface for each level, in the glass's 300 × 360 space: a thin layer at 272, brimming at 112.
+  var SURFACE = [272, 232, 192, 152, 112];
+  function gradY(v) { return SURFACE[levelOf(v)]; }
 
   var GLASS_OUT = 'M70 70 L76 280 Q80 322 120 324 L180 324 Q220 322 224 280 L230 70';
   var GLASS_IN = 'M82 76 L87 276 Q90 312 122 314 L178 314 Q210 312 213 276 L218 76 Z';
@@ -65,6 +83,8 @@
     var P = o.pour ? 'cr-p ' : (o.fill ? 'cr-f ' : '');
     var url = function (s) { return 'url(#' + id + '-' + s + ')'; };
     var crema = typeof o.cremaScale === 'number' ? o.cremaScale : L.crema;
+    var level = typeof o.level === 'number' ? o.level : (LOOK_LEVEL[o.look] !== undefined ? LOOK_LEVEL[o.look] : 4);
+    var drop = SURFACE[level] - SURFACE[4];
     var steam = typeof o.steam === 'number' ? o.steam : 0;
     var parts = [];
     if (o.glow) parts.push(h('ellipse', { key: 'glow', cx: 150, cy: 200, rx: 150, ry: 170, fill: url('glow'), className: 'cr-tr', style: { opacity: L.glowOp } }));
@@ -84,7 +104,7 @@
     if (!o.empty) {
       var flecks = (o.flecks || []).slice(0, FLECK_X.length);
       parts.push(h('g', { key: 'in', clipPath: url('in') },
-        h('g', { className: P + 'cr-col' },
+        h('g', { className: P + 'cr-col' }, h('g', { className: 'cr-lvl', style: { transform: 'translateY(' + drop + 'px)' } },
           h('rect', { x: 70, y: 112, width: 160, height: 230, fill: url('coffee') }),
           h('g', { className: cx('cr-crm', o.pour && 'cr-crm-in') },
             h('g', { className: 'cr-crm cr-tr', style: { transform: 'scaleY(' + crema + ')' } },
@@ -96,7 +116,7 @@
             h('g', { className: 'cr-tr', style: { opacity: L.bub, fill: tok('latte-1') } },
               BUBBLES.map(function (b, i) { return h('circle', { key: i, cx: b[0], cy: b[1], r: b[2] }); })),
             flecks.map(function (f, i) { return h('ellipse', { key: 'f' + i, cx: FLECK_X[i], cy: 116 + (i % 2) * 4, rx: 4, ry: 2.2, style: { fill: tok('fleck-' + f) } }); })),
-          o.celebrate !== undefined ? h('rect', { x: 80, y: 104, width: 140, height: 10, className: cx('cr-wave', o.celebrate && 'is-on'), style: { fill: tok('latte-1') } }) : null)));
+          o.celebrate !== undefined ? h('rect', { x: 80, y: 104, width: 140, height: 10, className: cx('cr-wave', o.celebrate && 'is-on'), style: { fill: tok('latte-1') } }) : null))));
     } else {
       parts.push(h('line', { key: 'ghost', x1: 92, y1: 112, x2: 208, y2: 112, strokeWidth: 2, strokeDasharray: '6 8', style: { stroke: tok('porcelain-shade') } }));
     }
@@ -112,12 +132,12 @@
     return parts;
   }
 
+  // Five marks, one per level, level with the coffee surface they stand for.
   function graduation(v, key) {
-    var lines = [];
-    for (var n = 1; n <= 9; n++) {
-      lines.push(h('line', { key: key + n, className: 'cr-tick', x1: 234, y1: gradY(n), x2: n === 5 ? 248 : 244, y2: gradY(n), strokeWidth: 2.5, strokeLinecap: 'round', style: { stroke: v && n <= v ? tok('crema') : tok('line-strong') } }));
-    }
-    return lines;
+    var on = v ? levelOf(v) : -1;
+    return SURFACE.map(function (y, i) {
+      return h('line', { key: key + i, className: 'cr-tick', x1: 234, y1: y, x2: 244, y2: y, strokeWidth: 2.5, strokeLinecap: 'round', style: { stroke: i <= on ? tok('crema') : tok('line-strong') } });
+    });
   }
 
   /* ---------- CupDial ---------- */
@@ -129,10 +149,11 @@
     var drag = useRef(false);
     var width = p.size || 358;
     var pour = p.pour !== false;
-    var look = bandOf(val);
+    var level = levelOf(val);
+    var look = LEVELS[level].look;
     var pourKey = p.pourKey || 0;
-    function set(n) {
-      n = Math.min(9, Math.max(1, n));
+    function setLevel(l) {
+      var n = LEVELS[Math.min(4, Math.max(0, l))].value;
       if (n === val) return;
       if (!controlled) st[1](n);
       if (p.onChange) p.onChange(n);
@@ -141,25 +162,26 @@
     function fromEvent(e) {
       var r = e.currentTarget.getBoundingClientRect();
       var y = (e.clientY - r.top) * 380 / r.height;
-      set(Math.round((300 - y) / 26) + 1);
+      setLevel(Math.round((SURFACE[0] - y) / (SURFACE[0] - SURFACE[1])));
     }
-    var crema = look === 'high' ? 0.8 + (val - 7) * 0.1 : LOOKS[look].crema;
-    var steam = look === 'high' ? 0.5 + (val - 7) * 0.2 : LOOKS[look].steam;
     var word = (p.words && p.words[val - 1]) || VERDICTS[val - 1];
+    // A long word goes on two lines beside the mark.
+    var cut = word.length > 9 ? word.lastIndexOf(' ') : -1;
+    var lines = cut > 0 ? [word.slice(0, cut), word.slice(cut + 1)] : [word];
     var ro = !!p.readOnly;
     // Lecture seule : le verre montre la note réglée ailleurs, et la page défile par-dessus.
     var attrs = ro ? {
-      role: 'img', 'aria-readonly': 'true', 'aria-label': (p.label || 'Verdict') + ' : ' + val + ' sur 9, ' + word.toLowerCase()
+      role: 'img', 'aria-readonly': 'true', 'aria-label': (p.label || 'Verdict') + ' : ' + word
     } : {
       role: 'slider', tabIndex: 0,
-      'aria-label': p.label || 'Verdict', 'aria-valuemin': 1, 'aria-valuemax': 9, 'aria-valuenow': val, 'aria-valuetext': val + ' sur 9, ' + word.toLowerCase(),
+      'aria-label': p.label || 'Verdict', 'aria-valuemin': 1, 'aria-valuemax': 5, 'aria-valuenow': level + 1, 'aria-valuetext': word,
       onPointerDown: function (e) { drag.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } fromEvent(e); },
       onPointerMove: function (e) { if (drag.current) fromEvent(e); },
       onPointerUp: function () { drag.current = false; },
       onPointerCancel: function () { drag.current = false; },
       onKeyDown: function (e) {
-        if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); set(val + 1); }
-        if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); set(val - 1); }
+        if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); setLevel(level + 1); }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); setLevel(level - 1); }
       }
     };
     return h('svg', Object.assign({
@@ -167,16 +189,15 @@
     }, attrs),
       cupDefs(id, look),
       h('rect', { key: 'foc', x: 8, y: 8, width: 342, height: 364, rx: 28, className: 'cr-focus' }),
-      h('g', { key: 'cup-' + pourKey }, cupBody(id, { look: look, pour: pour, flecks: p.flecks, cremaScale: crema, steam: steam, glow: true, celebrate: !!p.celebrate })),
+      h('g', { key: 'cup-' + pourKey }, cupBody(id, { look: look, level: level, pour: pour, flecks: p.flecks, steam: LOOKS[look].steam, glow: true, celebrate: !!p.celebrate })),
       h('g', { key: 'grad' }, graduation(val, 'g')),
-      h('text', { key: 'l1', x: 252, y: 304, fontSize: 11, fontWeight: 600, style: { fill: tok('milk-muted'), fontFamily: tok('font-sans') } }, '1'),
-      h('text', { key: 'l9', x: 252, y: 96, fontSize: 11, fontWeight: 600, style: { fill: tok('milk-muted'), fontFamily: tok('font-sans') } }, '9'),
-      h('g', { key: 'mk', className: 'cr-mark', style: { transform: 'translateY(' + gradY(val) + 'px)' } },
-        h('circle', { cx: 244, cy: 0, r: 9, strokeWidth: 3, style: { fill: tok('crema'), stroke: tok('espresso') } })),
-      h('g', { key: 'num-' + pourKey, className: pour ? 'cr-p cr-num-in' : '' },
-        h('g', { className: cx('cr-num', p.celebrate && 'is-on') },
-          h('text', { x: 306, y: 206, textAnchor: 'middle', fontSize: 64, fontWeight: 700, style: { fill: tok('milk'), fontFamily: tok('font-display') } }, String(val)),
-          h('text', { x: 306, y: 234, textAnchor: 'middle', fontSize: 13, fontWeight: 700, style: { fill: tok('crema'), fontFamily: tok('font-sans') } }, word))));
+      // The mark and the word ride up and down with the coffee surface.
+      h('g', { key: 'mk', className: 'cr-lvl', style: { transform: 'translateY(' + SURFACE[level] + 'px)' } },
+        h('circle', { cx: 244, cy: 0, r: 9, strokeWidth: 3, style: { fill: tok('crema'), stroke: tok('espresso') } }),
+        h('g', { key: 'word-' + pourKey, className: pour ? 'cr-p cr-num-in' : '' },
+          h('g', { className: cx('cr-num', p.celebrate && 'is-on') },
+            h('text', { x: 262, y: lines.length > 1 ? -3 : 6, fontSize: 17, fontWeight: 700, style: { fill: tok('milk'), fontFamily: tok('font-display') } },
+              lines.map(function (t, i) { return h('tspan', { key: i, x: 262, dy: i ? 20 : 0 }, t); }))))));
   }
 
   /* ---------- Cup (static) ---------- */
@@ -188,11 +209,12 @@
     var marks = p.marks || [];
     var side = hasRing || marks.length;
     var vb = side ? [40, 6, 236, 348] : [52, 6, 196, 348];
-    var children = [cupDefs(id, look)].concat(cupBody(id, { look: look, pour: !!p.pour, fill: !!p.fill, flecks: p.flecks, empty: !!p.empty, steam: p.steam ? Math.max(0.5, LOOKS[look].steam) : 0, glow: !!p.glow }));
+    var level = typeof p.verdict === 'number' ? levelOf(p.verdict) : LOOK_LEVEL[look];
+    var children = [cupDefs(id, look)].concat(cupBody(id, { look: look, level: level, pour: !!p.pour, fill: !!p.fill, flecks: p.flecks, empty: !!p.empty, steam: p.steam ? Math.max(0.5, LOOKS[look].steam) : 0, glow: !!p.glow }));
     if (marks.length) {
       children.push(h('g', { key: 'grad' }, graduation(0, 'g')));
       marks.forEach(function (m, i) {
-        children.push(h('circle', { key: 'm' + i, cx: 244, cy: gradY(Math.min(9, Math.max(1, m.value))), r: 9, strokeWidth: 3, style: { fill: tok(m.person), stroke: tok('espresso') } }));
+        children.push(h('circle', { key: 'm' + i, cx: 244, cy: gradY(m.value), r: 9, strokeWidth: 3, style: { fill: tok(m.person), stroke: tok('espresso') } }));
       });
     }
     if (hasRing) {
@@ -338,7 +360,7 @@
     return h('span', { className: cx('cr-person', p.compact && 'cr-person-compact'), style: { '--c': tok(who) } },
       h('span', { className: 'cr-person-dot', 'aria-hidden': true }, name.charAt(0)),
       p.compact ? h('span', { className: 'cr-sr' }, name) : h('span', null, name),
-      hasScore ? h('span', { className: 'cr-person-score' }, p.score, h('span', { className: 'cr-person-of' }, '/9')) : null);
+      hasScore ? h('span', { className: 'cr-person-score' }, typeof p.score === 'number' ? VERDICTS[Math.min(9, Math.max(1, Math.round(p.score))) - 1] : p.score) : null);
   }
 
   /* ---------- DuoCups ---------- */
@@ -400,10 +422,10 @@
       h(Tag === 'button' ? 'span' : 'h3', { className: 'cr-tile-name' }, c.name),
       h('span', { className: 'cr-tile-sub' }, sub),
       h('span', { className: 'cr-tile-foot' },
-        scores.length ? h('span', { style: { display: 'flex', gap: '8px' } }, scores) : h('span', { className: 'cr-tile-sub' }, 'À goûter'),
+        scores.length ? h('span', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px 10px', minWidth: 0 } }, scores) : h('span', { className: 'cr-tile-sub' }, 'À goûter'),
         c.match !== undefined ? h('span', { className: 'cr-tile-pct', 'aria-label': 'Match duo ' + c.match + ' %' }, c.match + ' %') : null));
   }
 
-  var api = { CupDial: CupDial, Cup: Cup, Knob: Knob, HoldButton: HoldButton, Button: Button, Segmented: Segmented, AromaFleck: AromaFleck, PersonDot: PersonDot, DuoCups: DuoCups, CoffeeTile: CoffeeTile, VERDICTS: VERDICTS, FAMILIES: FAMILIES };
+  var api = { CupDial: CupDial, Cup: Cup, Knob: Knob, HoldButton: HoldButton, Button: Button, Segmented: Segmented, AromaFleck: AromaFleck, PersonDot: PersonDot, DuoCups: DuoCups, CoffeeTile: CoffeeTile, VERDICTS: VERDICTS, LEVELS: LEVELS, FAMILIES: FAMILIES };
   window.Cerise = Object.assign(window.Cerise || {}, api);
 })();

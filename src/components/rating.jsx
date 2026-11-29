@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Icon, Segmented } from './ui.jsx';
-import { SIMPLE_VERDICTS, STRENGTHS, TEMPS, VERDICT_WORDS, settingsSummary } from '../model.js';
+import { STRENGTHS, TEMPS, VERDICT_LEVELS, levelOf, settingsSummary } from '../model.js';
 
 const buzz = (ms) => { try { navigator.vibrate?.(ms); } catch { /* pas de vibreur */ } };
 
@@ -54,23 +54,13 @@ export function Stepper({ label, value, min, max, step = 1, onChange, words, uni
   );
 }
 
-/**
- * L'avis sur la tasse. Simple : cinq mots. Expert : la note de 1 à 9 avec − et +.
- * Les deux écrivent sur la même échelle de 1 à 9.
- */
-export function VerdictPicker({ level, value, onChange, label }) {
-  if (level === 'expert') {
-    return (
-      <div className="card tight-card">
-        <Stepper label={label} min={1} max={9} value={value} onChange={onChange}
-          format={(v) => `${v} sur 9 · ${VERDICT_WORDS[v - 1]}`} />
-      </div>
-    );
-  }
+/** L'avis sur la tasse, en cinq mots. Une tasse notée entre deux niveaux allume le plus proche. */
+export function VerdictPicker({ value, onChange, label }) {
+  const on = levelOf(value);
   return (
     <div className="choices" role="group" aria-label={label}>
-      {SIMPLE_VERDICTS.map((o) => (
-        <button key={o.value} type="button" className="choice" aria-pressed={value === o.value}
+      {VERDICT_LEVELS.map((o, i) => (
+        <button key={o.value} type="button" className="choice" aria-pressed={i === on}
           onClick={() => { onChange(o.value); buzz(8); }}>
           {o.label}
         </button>

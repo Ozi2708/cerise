@@ -59,7 +59,6 @@ h1.display a { color: inherit; }
 .stepper-btn:active:not(:disabled) { transform: scale(.95); }
 .stepper-btn:disabled { opacity: .35; cursor: default; }
 .stepper-btn:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); }
-.tight-card { padding-top: 4px; padding-bottom: 4px; }
 .settings-summary { margin: 0; color: var(--milk); }
 
 /* L'avis en quelques mots, au toucher. */
