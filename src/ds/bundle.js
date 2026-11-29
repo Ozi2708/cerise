@@ -145,9 +145,13 @@
     }
     var crema = look === 'high' ? 0.8 + (val - 7) * 0.1 : LOOKS[look].crema;
     var steam = look === 'high' ? 0.5 + (val - 7) * 0.2 : LOOKS[look].steam;
-    var word = VERDICTS[val - 1];
-    return h('svg', {
-      viewBox: '0 0 358 380', width: width, height: Math.round(width * 380 / 358), className: cx('cr-dial', p.className), role: 'slider', tabIndex: 0,
+    var word = (p.words && p.words[val - 1]) || VERDICTS[val - 1];
+    var ro = !!p.readOnly;
+    // Lecture seule : le verre montre la note réglée ailleurs, et la page défile par-dessus.
+    var attrs = ro ? {
+      role: 'img', 'aria-readonly': 'true', 'aria-label': (p.label || 'Verdict') + ' : ' + val + ' sur 9, ' + word.toLowerCase()
+    } : {
+      role: 'slider', tabIndex: 0,
       'aria-label': p.label || 'Verdict', 'aria-valuemin': 1, 'aria-valuemax': 9, 'aria-valuenow': val, 'aria-valuetext': val + ' sur 9, ' + word.toLowerCase(),
       onPointerDown: function (e) { drag.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } fromEvent(e); },
       onPointerMove: function (e) { if (drag.current) fromEvent(e); },
@@ -157,7 +161,10 @@
         if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); set(val + 1); }
         if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); set(val - 1); }
       }
-    },
+    };
+    return h('svg', Object.assign({
+      viewBox: '0 0 358 380', width: width, height: Math.round(width * 380 / 358), className: cx('cr-dial', p.className)
+    }, attrs),
       cupDefs(id, look),
       h('rect', { key: 'foc', x: 8, y: 8, width: 342, height: 364, rx: 28, className: 'cr-focus' }),
       h('g', { key: 'cup-' + pourKey }, cupBody(id, { look: look, pour: pour, flecks: p.flecks, cremaScale: crema, steam: steam, glow: true, celebrate: !!p.celebrate })),

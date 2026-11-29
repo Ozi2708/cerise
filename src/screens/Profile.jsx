@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Button, Knob, PersonDot, Segmented, TopBar, useFeedback, Icon } from '../components/ui.jsx';
-import { NAMES, other } from '../model.js';
+import { Button, PersonDot, Segmented, TopBar, useFeedback, Icon } from '../components/ui.jsx';
+import { Stepper } from '../components/rating.jsx';
+import { LEVELS, NAMES, other } from '../model.js';
 import { useInstall, isAndroid } from '../lib/install.js';
 import { explain } from '../lib/errors.js';
 import { linkProps } from '../lib/nav.js';
@@ -30,7 +31,7 @@ export function InstallCard({ compact }) {
 }
 
 export function Profile({ ctx, session }) {
-  const { me, members, notebook, actions, data, mode, setMe } = ctx;
+  const { me, members, notebook, actions, data, mode, setMe, level, setLevel } = ctx;
   const { toast, confirm } = useFeedback();
   const [machine, setMachine] = useState(notebook.machine);
   const [steps, setSteps] = useState(notebook.grindSteps);
@@ -75,15 +76,22 @@ export function Profile({ ctx, session }) {
         </section>
 
         <section className="card">
+          <span className="cr-label">Notation</span>
+          <Segmented label="Notation" options={LEVELS} value={level} onChange={setLevel} />
+          <p className="muted">{level === 'expert'
+            ? 'Note sur 9, intensités critère par critère, réglage de la machine toujours ouvert.'
+            : 'Ton avis en cinq mots, et trois questions faciles si tu veux en dire plus. Le mode Expert ajoute la note sur 9 et les intensités.'}</p>
+          <p className="muted">Ce choix vaut pour ce téléphone. Les tasses restent les mêmes dans les deux modes.</p>
+        </section>
+
+        <section className="card">
           <span className="cr-label">La machine</span>
           <label className="field">
             <span className="muted">Nom ou modèle</span>
             <input value={machine} onChange={(e) => setMachine(e.target.value)} placeholder="De'Longhi Magnifica Evo" />
           </label>
-          <div className="row">
-            <Knob label="Crans" min={3} max={20} value={steps} onChange={setSteps} size={64} />
-            <p className="muted">Nombre de crans de la molette de mouture : 13 sur Magnifica Evo et Dinamica.</p>
-          </div>
+          <Stepper label="Crans de mouture" min={3} max={20} value={steps} onChange={setSteps} />
+          <p className="muted">Nombre de crans de la molette de mouture : 13 sur Magnifica Evo et Dinamica.</p>
           {changed && <Button onClick={saveMachine}>Enregistrer la machine</Button>}
         </section>
 

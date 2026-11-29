@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bestCup, cupWeights, currentCoffee, daysSince, newDraft, normProcess, settingsHint, shelf, verdictOf, DEFAULT_SETTINGS } from './model.js';
+import { bestCup, cupWeights, currentCoffee, daysSince, newDraft, normProcess, settingsHint, settingsSummary, shelf, verdictOf, DEFAULT_SETTINGS, SIMPLE_VERDICTS, SIMPLE_DIMS, SIMPLE_WORDS, DIMS } from './model.js';
 import { analyse, explainProfile, duoItems, profile, UNLOCK } from './taste.js';
 
 let n = 0;
@@ -146,3 +146,17 @@ test('le filtre Calendrier range les cafés dans l’ordre des cases', () => {
   assert.equal(names.at(-1), 'Café de Noël');
 });
 test('process moussonné reconnu', () => assert.equal(normProcess('Monsooned Malabar'), 'moussonné'));
+
+test('notation simple : cinq avis sur l’échelle de 1 à 9, seuls « Bon » et « J’adore » comptent comme aimés', () => {
+  const values = SIMPLE_VERDICTS.map((o) => o.value);
+  assert.deepEqual(values, [...values].sort((a, b) => a - b));
+  assert.ok(values.every((v) => v >= 1 && v <= 9));
+  assert.deepEqual(SIMPLE_VERDICTS.filter((o) => o.value >= 7).map((o) => o.label), ['Bon', 'J’adore']);
+  assert.ok(SIMPLE_DIMS.every(([d]) => DIMS.includes(d)));
+  assert.equal(SIMPLE_WORDS[4], 'Correct');
+  assert.equal(SIMPLE_WORDS[5], 'Plutôt bon');
+});
+test('résumé du réglage en une ligne', () => {
+  assert.equal(settingsSummary({ grind: 5, strength: 3, volume: 40, temp: 'normale' }, 13), 'Mouture 5 sur 13 · arôme standard · 40 ml · température normale');
+  assert.match(settingsSummary({ grind: 18, strength: 1, volume: 120, temp: 'haute' }, 13), /^Mouture 13 sur 13 · arôme extra-léger/);
+});

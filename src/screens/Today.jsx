@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { CupDial, Knob, Segmented, HoldButton, Button, IconButton, Empty, WhoToggle, Icon, useFirstTime } from '../components/ui.jsx';
-import { DRINKS, NAMES, STRENGTHS, TEMPS, bestCup, calendar, daysSince, nextDay, openedDays, other, sameSettings, settingsHint } from '../model.js';
+import { CupDial, Segmented, HoldButton, Button, IconButton, Empty, WhoToggle, Icon, useFirstTime } from '../components/ui.jsx';
+import { MachineSettings, VerdictPicker } from '../components/rating.jsx';
+import { DRINKS, NAMES, SIMPLE_WORDS, bestCup, calendar, daysSince, nextDay, openedDays, other, sameSettings, settingsHint } from '../model.js';
 import { UNLOCK } from '../taste.js';
 import { linkProps, navigate } from '../lib/nav.js';
 import { InstallCard } from './Profile.jsx';
 
 export function Today({ ctx, coffee }) {
-  const { data, draft, updateDraft, saveDraft, noter, setNoter, notebook, members, an, mode, activeDay, setActive } = ctx;
+  const { data, draft, updateDraft, saveDraft, noter, setNoter, notebook, members, an, mode, activeDay, setActive, level } = ctx;
   const [celebrate, setCelebrate] = useState(false);
   const [pourKey, setPourKey] = useState(0);
   // La verse joue à l'arrivée d'un sachet, pas à chaque retour sur l'accueil. « Rejouer la verse » la relance.
@@ -24,7 +25,6 @@ export function Today({ ctx, coffee }) {
     );
   }
 
-  const set = (key) => (value) => updateDraft({ settings: { ...draft.settings, [key]: value } });
   const age = daysSince(coffee.roastedOn);
   const date = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' }).format(new Date());
   const best = bestCup(data, coffee.id);
@@ -86,29 +86,22 @@ export function Today({ ctx, coffee }) {
         )}
       </div>
 
+      {/* Le verre montre la note ; elle se choisit au toucher juste dessous, la page défile par-dessus. */}
       <div className="dial">
-        <CupDial value={draft.verdict} onChange={(verdict) => { updateDraft({ verdict }); setHint(null); }}
-          flecks={draft.flecks || coffee.flecks} pour={pour || pourKey > 0} pourKey={pourKey} celebrate={celebrate} size={340} label={'Verdict de ' + NAMES[noter]} />
+        <CupDial readOnly words={level === 'expert' ? undefined : SIMPLE_WORDS} value={draft.verdict} flecks={draft.flecks || coffee.flecks} pour={pour || pourKey > 0} pourKey={pourKey}
+          celebrate={celebrate} size={300} label={'Verdict de ' + NAMES[noter]} />
       </div>
-      <div className="row center">
-        <span className="muted">Glisse le doigt de haut en bas pour noter</span>
-        <Button variant="quiet" onClick={() => setPourKey((k) => k + 1)}>Rejouer la verse</Button>
+      <div className="stack tight">
+        <span className="cr-label center-text">{level === 'expert' ? 'Ta note' : 'Ton avis'}</span>
+        <VerdictPicker level={level} value={draft.verdict} label={'Avis de ' + NAMES[noter]}
+          onChange={(verdict) => { updateDraft({ verdict }); setHint(null); }} />
+        <div className="row center"><Button variant="quiet" onClick={() => setPourKey((k) => k + 1)}>Rejouer la verse</Button></div>
       </div>
 
       <Segmented label="Boisson" options={DRINKS} value={draft.drink} onChange={(drink) => updateDraft({ drink })} />
 
-      <div className="row between">
-        <span className="cr-label">Réglage de la {notebook.machine}</span>
-        {best && sameSettings(best.settings, draft.settings) && <span className="chip">Réglage idéal</span>}
-      </div>
-      <div className="knobs">
-        <Knob label="Mouture" min={1} max={notebook.grindSteps} value={Math.min(draft.settings.grind, notebook.grindSteps)} onChange={set('grind')} showMax />
-        <Knob label="Arôme" min={1} max={5} value={draft.settings.strength} onChange={set('strength')} words={STRENGTHS} />
-        <Knob label="Quantité" min={15} max={240} step={5} value={draft.settings.volume} onChange={set('volume')} unit="ml" />
-      </div>
-      <div className="row center">
-        <Segmented label="Température" options={TEMPS} value={draft.settings.temp} onChange={set('temp')} />
-      </div>
+      <MachineSettings key={level} notebook={notebook} settings={draft.settings} defaultOpen={level === 'expert'}
+        ideal={best && sameSettings(best.settings, draft.settings)} onChange={(settings) => updateDraft({ settings })} />
 
       <label className="field">
         <span className="cr-label">Un mot sur cette tasse</span>
@@ -116,7 +109,9 @@ export function Today({ ctx, coffee }) {
       </label>
 
       <HoldButton doneLabel="Tasse notée" onComplete={save}>Maintenir pour enregistrer</HoldButton>
-      <Button variant="ghost" block onClick={() => navigate('/noter')}>Noter en détail : arômes, acidité, corps…</Button>
+      <Button variant="ghost" block onClick={() => navigate('/noter')}>
+        {level === 'expert' ? 'Noter en détail : arômes, acidité, corps…' : 'En dire plus : amer, acide, corsé, arômes'}
+      </Button>
 
       {hint && <p className="card hint" role="status">{hint}</p>}
       <p className="muted center">

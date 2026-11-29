@@ -1,20 +1,26 @@
-import { CupDial, Knob, Segmented, HoldButton, AromaFleck, TopBar, WhoToggle, Button, FAMILIES, useFeedback } from '../components/ui.jsx';
-import { DIMS, DIM_LABELS, DIM_WORDS, DRINKS, JAR, MILKS, MILK_DRINKS, NAMES, STRENGTHS, TEMPS, VERDICT_WORDS, coffeeIntensity } from '../model.js';
+import { CupDial, Segmented, HoldButton, AromaFleck, TopBar, WhoToggle, Button, FAMILIES, useFeedback } from '../components/ui.jsx';
+import { MachineSettings, Stepper, VerdictPicker } from '../components/rating.jsx';
+import { DIMS, DIM_LABELS, DIM_WORDS, DRINKS, JAR, MILKS, MILK_DRINKS, NAMES, SIMPLE_DIMS, SIMPLE_WORDS, bestCup, coffeeIntensity, sameSettings } from '../model.js';
 import { back } from '../lib/nav.js';
 
-/** Noter en détail : boisson, réglage, ce que tu sens, ton avis critère par critère, arômes. */
+/**
+ * Noter en détail. Simple : l'avis en cinq mots, puis amer, acide, corsé et les arômes si l'on veut.
+ * Expert : la note sur 9, ce que tu sens critère par critère (intensités), ton avis sur chaque critère, les arômes.
+ */
 export function Detail({ ctx, coffee, draft, updateDraft, onSaved, onDelete }) {
-  const { data, notebook, setNoter } = ctx;
+  const { data, notebook, setNoter, level } = ctx;
+  const expert = level === 'expert';
+  const best = bestCup(data, coffee.id);
   const { confirm } = useFeedback();
   const known = coffeeIntensity(data, coffee);
   const intensity = draft.intensity || Object.fromEntries(DIMS.map((d) => [d, Math.round(known[d] || 3)]));
   const flecks = draft.flecks || coffee.flecks || [];
-  const set = (key) => (value) => updateDraft({ settings: { ...draft.settings, [key]: value } });
   const editing = Boolean(draft.cupId);
 
   async function save() {
-    // Les intensités affichées comptent comme confirmées : elles viennent du paquet ou de la dernière dégustation.
-    const saved = await ctx.saveDraft({ ...draft, intensity, flecks });
+    // Expert : les intensités affichées comptent comme confirmées (elles viennent du paquet ou de la dernière dégustation).
+    // Simple : on ne les a pas montrées, on n'enregistre que ce qui a été dit.
+    const saved = await ctx.saveDraft({ ...draft, intensity: expert ? intensity : draft.intensity, flecks });
     if (saved) { onSaved?.(saved); back('/'); }
   }
   async function remove() {
@@ -34,9 +40,9 @@ export function Detail({ ctx, coffee, draft, updateDraft, onSaved, onDelete }) {
           <h1 className="title">{coffee.name}</h1>
         </div>
         <div className="dial">
-          <CupDial value={draft.verdict} onChange={(verdict) => updateDraft({ verdict })} flecks={flecks} pour={false} size={260} label={'Verdict de ' + NAMES[draft.person]} />
+          <CupDial readOnly words={expert ? undefined : SIMPLE_WORDS} value={draft.verdict} flecks={flecks} pour={false} size={220} label={'Verdict de ' + NAMES[draft.person]} />
         </div>
-        <p className="muted center">{draft.verdict} · {VERDICT_WORDS[draft.verdict - 1]}</p>
+        <VerdictPicker level={level} value={draft.verdict} label={'Avis de ' + NAMES[draft.person]} onChange={(verdict) => updateDraft({ verdict })} />
 
         <section className="stack tight" aria-label="Ta boisson">
           <h2 className="cr-label">Ta boisson</h2>
@@ -49,42 +55,38 @@ export function Detail({ ctx, coffee, draft, updateDraft, onSaved, onDelete }) {
           )}
         </section>
 
-        <section className="stack tight" aria-label="Réglage de la machine">
-          <h2 className="cr-label">Réglage de la {notebook.machine}</h2>
-          <div className="knobs">
-            <Knob label="Mouture" min={1} max={notebook.grindSteps} value={Math.min(draft.settings.grind, notebook.grindSteps)} onChange={set('grind')} showMax />
-            <Knob label="Arôme" min={1} max={5} value={draft.settings.strength} onChange={set('strength')} words={STRENGTHS} />
-            <Knob label="Quantité" min={15} max={240} step={5} value={draft.settings.volume} onChange={set('volume')} unit="ml" />
-          </div>
-          <Segmented label="Température" options={TEMPS} value={draft.settings.temp} onChange={set('temp')} />
-          <span className="muted">Mouture : un cran à la fois, moulin en marche. L’effet arrive après 2 ou 3 cafés.</span>
-        </section>
+        <MachineSettings key={level} notebook={notebook} settings={draft.settings} defaultOpen={expert}
+          ideal={best && sameSettings(best.settings, draft.settings)} onChange={(settings) => updateDraft({ settings })} />
 
-        <section className="stack tight" aria-label="Ce que tu sens">
-          <h2 className="cr-label">Ce que tu sens</h2>
-          <span className="muted">{coffee.intensity || data.cups.some((c) => c.coffeeId === coffee.id && c.intensity) ? 'Pré-rempli. Ajuste ce que tu goûtes vraiment.' : 'Glisse chaque molette vers le haut ou le bas.'}</span>
-          <div className="knobs">
-            {DIMS.map((d) => (
-              <Knob key={d} label={DIM_LABELS[d]} size={64} min={1} max={5} value={intensity[d]} words={DIM_WORDS[d]}
-                onChange={(v) => updateDraft({ intensity: { ...intensity, [d]: v } })} />
-            ))}
-          </div>
-        </section>
+        {expert && (
+          <section className="stack tight" aria-label="Ce que tu sens">
+            <h2 className="cr-label">Ce que tu sens</h2>
+            <span className="muted">{coffee.intensity || data.cups.some((c) => c.coffeeId === coffee.id && c.intensity) ? 'Pré-rempli. Ajuste ce que tu goûtes vraiment.' : 'Règle chaque critère avec − et +.'}</span>
+            <div className="steppers">
+              {DIMS.map((d) => (
+                <Stepper key={d} label={DIM_LABELS[d]} min={1} max={5} value={intensity[d]} words={DIM_WORDS[d]}
+                  onChange={(v) => updateDraft({ intensity: { ...intensity, [d]: v } })} />
+              ))}
+            </div>
+          </section>
+        )}
 
-        <section className="stack tight" aria-label="Et pour toi">
-          <h2 className="cr-label">Et pour toi ?</h2>
-          <span className="muted">Critère par critère : pas assez, juste bien ou trop. C’est ce qui explique ta note.</span>
-          {DIMS.map((d) => (
+        <section className="stack tight" aria-label={expert ? 'Et pour toi' : 'Si tu veux en dire plus'}>
+          <h2 className="cr-label">{expert ? 'Et pour toi ?' : 'Si tu veux en dire plus'}</h2>
+          <span className="muted">{expert
+            ? 'Critère par critère : pas assez, juste bien ou trop. C’est ce qui explique ta note.'
+            : 'Pour chaque point : pas assez, juste bien ou trop. Ça aide Cerise à comprendre ton avis.'}</span>
+          {(expert ? DIMS.map((d) => [d, DIM_LABELS[d]]) : SIMPLE_DIMS).map(([d, name]) => (
             <div key={d} className="jar-row">
-              <strong>{DIM_LABELS[d]}</strong>
-              <Segmented label={DIM_LABELS[d] + ' : ton avis'} options={JAR} value={draft.jar?.[d] ?? ''}
+              <strong>{name}</strong>
+              <Segmented label={name + ' : ton avis'} options={JAR} value={draft.jar?.[d] ?? ''}
                 onChange={(v) => updateDraft({ jar: { ...(draft.jar || {}), [d]: v } })} />
             </div>
           ))}
         </section>
 
         <section className="stack tight" aria-label="Arômes">
-          <h2 className="cr-label">Arômes</h2>
+          <h2 className="cr-label">{expert ? 'Arômes' : 'Arômes, si tu en reconnais'}</h2>
           <span className="muted">Chaque arôme coché dépose son éclat dans ta tasse.</span>
           <div className="wrap">
             {Object.keys(FAMILIES).map((f) => (

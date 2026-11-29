@@ -44,9 +44,32 @@ h1.display a { color: inherit; }
 .card.banner { border-color: var(--line-strong); }
 .card.hint { border-color: var(--crema); color: var(--milk); }
 
-.dial { display: flex; justify-content: center; touch-action: none; }
+.dial { display: flex; justify-content: center; }
 .dial svg { max-width: 100%; height: auto; }
 .knobs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 8px; }
+
+/* Réglages au toucher : − et +, rien ne capte le doigt, la page défile toujours. */
+.steppers { display: flex; flex-direction: column; }
+.steppers > .stepper + .stepper { border-top: 1px solid var(--line); }
+.stepper { display: flex; align-items: center; gap: var(--space-2); min-height: 60px; }
+.stepper-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.stepper-label { font: 600 13px/16px var(--font-sans); color: var(--milk-muted); }
+.stepper-value { font: 600 17px/22px var(--font-display); color: var(--milk); font-variant-numeric: tabular-nums; }
+.stepper-btn { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: var(--radius-full); border: 1px solid var(--line-strong); background: var(--espresso-high); color: var(--milk); cursor: pointer; touch-action: manipulation; transition: transform var(--dur-tap) var(--ease-out); }
+.stepper-btn:active:not(:disabled) { transform: scale(.95); }
+.stepper-btn:disabled { opacity: .35; cursor: default; }
+.stepper-btn:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); }
+.tight-card { padding-top: 4px; padding-bottom: 4px; }
+.settings-summary { margin: 0; color: var(--milk); }
+
+/* L'avis en quelques mots, au toucher. */
+/* Trois avis puis deux, à largeur égale par ligne. */
+.choices { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-2); }
+.choice { grid-column: span 2; min-height: 48px; padding: 0 var(--space-2); border-radius: var(--radius-full); border: 1px solid var(--line-strong); background: transparent; color: var(--milk); font: 600 15px/20px var(--font-sans); cursor: pointer; touch-action: manipulation; transition: transform var(--dur-tap) var(--ease-out), background-color var(--dur-base) ease, border-color var(--dur-base) ease, color var(--dur-base) ease; }
+.choice:nth-child(n + 4) { grid-column: span 3; }
+.choice[aria-pressed="true"] { background: var(--crema); border-color: var(--crema); color: var(--on-crema); }
+.choice:active { transform: scale(.97); }
+.choice:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .grid2 > :first-child { grid-column: 1 / -1; }
@@ -55,7 +78,7 @@ h1.display a { color: inherit; }
 .field { display: flex; flex-direction: column; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
 .field legend { margin-bottom: 8px; padding: 0; }
 .field em { font-style: normal; color: var(--crema); }
-.field.uncertain input, .field.uncertain .cr-seg, .field.uncertain .wrap, .field.uncertain .knobs { outline: 2px solid var(--crema); outline-offset: 4px; border-radius: var(--radius-md); }
+.field.uncertain input, .field.uncertain .cr-seg, .field.uncertain .wrap, .field.uncertain .steppers { outline: 2px solid var(--crema); outline-offset: 4px; border-radius: var(--radius-md); }
 input, textarea { width: 100%; min-height: 48px; padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--line-strong); background: var(--espresso-high); color: var(--milk); font: 400 16px/22px var(--font-sans); }
 input::placeholder, textarea::placeholder { color: var(--milk-muted); opacity: .7; }
 input[type="date"] { color-scheme: dark; }

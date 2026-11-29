@@ -17,6 +17,10 @@ export interface CupDialProps {
   pourKey?: number;
   /** Onde dans la crème et rebond du chiffre, juste après un enregistrement. */
   celebrate?: boolean;
+  /** Affichage seul : la note se choisit ailleurs (boutons), la page défile par-dessus le verre. */
+  readOnly?: boolean;
+  /** Neuf mots pour la note, de 1 à 9, à la place de VERDICTS (ex. le vocabulaire d'une notation simplifiée). */
+  words?: string[];
   size?: number;
   label?: string;
   className?: string;

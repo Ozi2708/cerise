@@ -42,7 +42,7 @@ body { margin: 0; font-family: var(--font-sans); background: var(--espresso); co
 /* Knob */
 .cr-knob { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
 .cr-knob svg { display: block; touch-action: none; cursor: ns-resize; outline: none; -webkit-tap-highlight-color: transparent; }
-.cr-knob svg[aria-readonly="true"] { cursor: default; }
+.cr-knob svg[aria-readonly="true"] { cursor: default; touch-action: auto; }
 .cr-knob svg:focus-visible .cr-knob-body { stroke: var(--milk); stroke-width: 2; }
 .cr-knob-ind { transition: transform var(--dur-base, 220ms) var(--ease-out, ease-out); }
 .cr-knob-ind.is-intro { animation: cr-turn-in var(--dur-turn, 1000ms) var(--ease-spring, ease-out) 400ms backwards; }
@@ -61,6 +61,7 @@ body { margin: 0; font-family: var(--font-sans); background: var(--espresso); co
 .cr-cup { display: block; overflow: visible; }
 .cr-dial { display: block; touch-action: none; cursor: ns-resize; outline: none; -webkit-tap-highlight-color: transparent; }
 .cr-dial:focus-visible .cr-focus { opacity: 1; }
+.cr-dial[aria-readonly="true"] { touch-action: auto; cursor: default; }
 .cr-focus { opacity: 0; fill: none; stroke: var(--milk); stroke-width: 2; stroke-dasharray: 4 6; }
 .cr-tick { transition: stroke 200ms ease-out; }
 .cr-mark { transition: transform 180ms var(--ease-out, ease-out); }

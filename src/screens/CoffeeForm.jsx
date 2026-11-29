@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { AromaFleck, Button, FAMILIES, Knob, Segmented, TopBar, useFeedback } from '../components/ui.jsx';
+import { AromaFleck, Button, FAMILIES, Segmented, TopBar, useFeedback } from '../components/ui.jsx';
+import { Stepper } from '../components/rating.jsx';
 import { DIMS, DIM_LABELS, DIM_WORDS, PROCESSES, ROASTS, ROAST_FOR, machineAdvice, norm, normProcess } from '../model.js';
 import { back, navigate, reset } from '../lib/nav.js';
 import { explain } from '../lib/errors.js';
@@ -154,8 +155,8 @@ export function CoffeeForm({ ctx, coffee, prefill, onDone, wishlistDefault }) {
           <legend className="cr-label">Profil annoncé{uncertain.has('intensity') && <em> · estimation</em>}</legend>
           {c.intensity ? (
             <>
-              <div className="knobs">
-                {DIMS.map((d) => <Knob key={d} label={DIM_LABELS[d]} size={60} min={1} max={5} value={c.intensity[d]} words={DIM_WORDS[d]} onChange={(v) => set('intensity', { ...c.intensity, [d]: v })} />)}
+              <div className="steppers">
+                {DIMS.map((d) => <Stepper key={d} label={DIM_LABELS[d]} min={1} max={5} value={c.intensity[d]} words={DIM_WORDS[d]} onChange={(v) => set('intensity', { ...c.intensity, [d]: v })} />)}
               </div>
               <Button variant="quiet" onClick={() => set('intensity', null)}>Je ne sais pas</Button>
             </>

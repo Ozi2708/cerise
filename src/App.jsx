@@ -66,6 +66,8 @@ function Main({ member, mode, session }) {
   const route = useRoute();
   const { toast } = useFeedback();
   const [localMe, setLocalMe] = useState(() => read('cerise.person', 'valentin'));
+  // Notation simple (par défaut) ou expert : un choix de ce téléphone, les tasses sont les mêmes.
+  const [level, setLevel] = useState(() => (read('cerise.level', 'simple') === 'expert' ? 'expert' : 'simple'));
   const me = mode === 'cloud' ? member.person : localMe;
   const [noter, setNoter] = useState(me);
   const [picked, setPicked] = useState(() => {
@@ -132,7 +134,8 @@ function Main({ member, mode, session }) {
 
   const ctx = {
     mode, me, noter, setNoter, data, an, actions: nb.actions, notebook: nb.notebook, members: nb.members || [],
-    draft, updateDraft, saveDraft, activeDay,
+    draft, updateDraft, saveDraft, activeDay, level,
+    setLevel: (l) => { setLevel(l); write('cerise.level', l); },
     setMe: (p) => { setLocalMe(p); write('cerise.person', p); },
     setActive: (id, day = null) => { const v = { id, day }; setPicked(v); write('cerise.active', v); },
     editCup: (cup) => { setEdit(draftFromCup(cup)); navigate('/noter/' + cup.id); },
