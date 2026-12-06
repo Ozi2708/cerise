@@ -9,9 +9,10 @@ const FILTERS = [
   { label: 'Valentin', value: 'valentin' }, { label: 'Manon', value: 'manon' },
 ];
 
-export const tileCoffee = (data, an, c) => {
+export const tileCoffee = (data, an, c, me = 'valentin') => {
   const v = verdictOf(data, c.id, 'valentin'), m = verdictOf(data, c.id, 'manon');
-  return { ...c, roaster: c.days?.length ? daysLabel(c.days) : c.roaster, toTaste: !hasCups(data, c.id), verdict: v ?? m, verdicts: { valentin: v, manon: m }, match: an.duo(c) };
+  const mine = me === 'manon' ? m : v, theirs = me === 'manon' ? v : m;
+  return { ...c, roaster: c.days?.length ? daysLabel(c.days) : c.roaster, toTaste: !hasCups(data, c.id), verdict: mine ?? theirs, verdicts: { valentin: v, manon: m }, match: an.duo(c) };
 };
 
 export function Shelf({ ctx }) {
@@ -61,7 +62,7 @@ export function Shelf({ ctx }) {
       <div className="grid">
         {list.map((c, i) => (
           <div key={(cascade ? filter : '') + c.id} className="vt-item" data-cafe={c.id}>
-            <CoffeeTile delay={Math.min(i, 8) * 60} animate={cascade} onClick={openCoffee(c.id)} coffee={tileCoffee(data, an, c)} />
+            <CoffeeTile delay={Math.min(i, 8) * 60} animate={cascade} onClick={openCoffee(c.id)} coffee={tileCoffee(data, an, c, ctx.me)} />
           </div>
         ))}
       </div>

@@ -15,8 +15,8 @@ const data = {
   cups: [cup('a', 'valentin', 8, 17, 5), cup('a', 'valentin', 5, 15, 7), cup('a', 'manon', 7, 16, 6)],
 };
 
-test('verdict = moyenne arrondie par personne', () => {
-  assert.equal(verdictOf(data, 'a', 'valentin'), 7);
+test('l’avis sur un café = celui de la dernière tasse de la personne', () => {
+  assert.equal(verdictOf(data, 'a', 'valentin'), 8);
   assert.equal(verdictOf(data, 'a', 'manon'), 7);
   assert.equal(verdictOf(data, 'b', 'manon'), undefined);
 });
@@ -167,4 +167,9 @@ test('avis en cinq niveaux sur l’échelle de 1 à 9, seuls « Bon » et « J�
 test('résumé du réglage en une ligne', () => {
   assert.equal(settingsSummary({ grind: 5, strength: 3, volume: 40, temp: 'normale' }, 13), 'Mouture 5 sur 13 · arôme standard · 40 ml · température normale');
   assert.match(settingsSummary({ grind: 18, strength: 1, volume: 120, temp: 'haute' }, 13), /^Mouture 13 sur 13 · arôme extra-léger/);
+});
+
+test('un nouvel avis remplace l’ancien sur l’étagère, même plus bas', () => {
+  const d = { coffees: data.coffees, cups: [cup('b', 'valentin', 7, 10), cup('b', 'valentin', 4, 12)] };
+  assert.equal(verdictOf(d, 'b', 'valentin'), 4);
 });

@@ -62,10 +62,11 @@ const byOldest = (a, b) => a.at.localeCompare(b.at);
 export const cupsOf = (data, coffeeId) => data.cups.filter((c) => c.coffeeId === coffeeId).sort(byNewest);
 export const hasCups = (data, coffeeId) => data.cups.some((c) => c.coffeeId === coffeeId);
 
-/** Verdict d'une personne sur un café : moyenne arrondie de ses tasses. */
+/** L'avis actuel d'une personne sur un café : celui de sa dernière tasse (une moyenne cachait le dernier avis). */
 export function verdictOf(data, coffeeId, person) {
-  const v = data.cups.filter((c) => c.coffeeId === coffeeId && c.person === person).map((c) => c.verdict);
-  return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : undefined;
+  let last;
+  for (const c of data.cups) if (c.coffeeId === coffeeId && c.person === person && (!last || c.at > last.at)) last = c;
+  return last?.verdict;
 }
 
 /** Tasse la mieux notée d'un café (la plus récente à égalité). */

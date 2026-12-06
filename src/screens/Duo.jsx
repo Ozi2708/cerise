@@ -73,7 +73,7 @@ export function Duo({ ctx }) {
           {ranked.map((c) => (
             <div key={c.id} className="vt-item" data-cafe={c.id}><CoffeeTile variant="row" animate={enter} onClick={openCoffee(c.id)}
               note={PEOPLE.map((p) => `${NAMES[p]} : ${verdictWord(verdictOf(data, c.id, p))}`).join(' · ')}
-              coffee={{ ...c, verdict: verdictOf(data, c.id, 'valentin') ?? verdictOf(data, c.id, 'manon'), match: an.duo(c) }} /></div>
+              coffee={{ ...c, verdict: verdictOf(data, c.id, ctx.me) ?? verdictOf(data, c.id, ctx.me === 'manon' ? 'valentin' : 'manon'), match: an.duo(c) }} /></div>
           ))}
         </section>
       )}
