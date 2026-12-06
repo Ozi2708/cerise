@@ -5,7 +5,7 @@ import { explain } from './lib/errors.js';
 import { useNotebook } from './store/store.js';
 import { useSession } from './store/session.js';
 import { FeedbackProvider, Splash, TabBar, TopBar, Button, useFeedback } from './components/ui.jsx';
-import { cupFromDraft, currentPick, draftFromCup, lastOpenedDay, newDraft, NAMES } from './model.js';
+import { cupFromDraft, draftFromCup, newDraft, todayPick, NAMES } from './model.js';
 import { analyse, UNLOCK } from './taste.js';
 import { Auth, NewPassword } from './screens/Auth.jsx';
 import { Pair, Invite, JOIN_KEY, clearPendingCode } from './screens/Pair.jsx';
@@ -93,10 +93,8 @@ function Main({ member, mode, session }) {
   const an = useMemo(() => (data ? analyse(data) : null), [data]);
 
   const coffeeById = (id) => data?.coffees.find((c) => c.id === id);
-  // Le café choisi sur ce téléphone, sauf si un sachet plus récent du calendrier a été ouvert depuis (ici ou sur l'autre téléphone).
-  let pick = data ? currentPick(data) : { coffee: null, day: null };
-  const pickedCoffee = picked && coffeeById(picked.id);
-  if (pickedCoffee && !(picked.day && lastOpenedDay(data) > picked.day)) pick = { coffee: pickedCoffee, day: picked.day ?? null };
+  // Le café choisi sur ce téléphone (« Verser une tasse »), quel que soit son jour de calendrier ; sinon celui de la dernière tasse.
+  const pick = data ? todayPick(data, picked) : { coffee: null, day: null };
   const active = pick.coffee;
   const activeDay = pick.day;
   const draft = active && data

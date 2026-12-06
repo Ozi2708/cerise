@@ -214,5 +214,4 @@ html[data-motion="sheet-down"]::view-transition-new(root) { animation-name: shee
   .toast, .dialog, .waiting { animation: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
-.calendar-bar { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 6px 18px; flex-wrap: wrap; }
 .muted.inline { display: inline; }

@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { CupDial, Segmented, HoldButton, Button, IconButton, Empty, WhoToggle, Icon, useFirstTime } from '../components/ui.jsx';
 import { MachineSettings, VerdictPicker } from '../components/rating.jsx';
-import { DRINKS, NAMES, bestCup, calendar, daysSince, nextDay, openedDays, other, sameSettings, settingsHint } from '../model.js';
+import { DRINKS, NAMES, bestCup, daysSince, other, sameSettings, settingsHint } from '../model.js';
 import { UNLOCK } from '../taste.js';
 import { linkProps, navigate } from '../lib/nav.js';
 import { InstallCard } from './Profile.jsx';
 import { JoinCard } from './Pair.jsx';
 
 export function Today({ ctx, coffee }) {
-  const { data, draft, updateDraft, saveDraft, noter, setNoter, notebook, members, an, mode, activeDay, setActive, level } = ctx;
+  const { data, draft, updateDraft, saveDraft, noter, setNoter, notebook, members, an, mode, activeDay, level } = ctx;
   const [celebrate, setCelebrate] = useState(false);
   const [pourKey, setPourKey] = useState(0);
   // La verse joue à l'arrivée d'un sachet, pas à chaque retour sur l'accueil. « Rejouer la verse » la relance.
@@ -36,14 +36,6 @@ export function Today({ ctx, coffee }) {
   const p = an.profiles[noter];
   const left = UNLOCK - p.count;
 
-  // Calendrier de l'Avent : sachet en cours, sachet suivant, café déjà goûté dans une autre case.
-  const cal = calendar(data);
-  const opened = openedDays(data);
-  const lastOpened = Math.max(0, ...opened);
-  const next = activeDay ? nextDay(data, activeDay) : null;
-  const resume = !activeDay && cal.length && lastOpened < cal.at(-1).day ? cal.find((x) => x.day === lastOpened) || cal.find((x) => x.day > lastOpened) : null;
-  const earlier = activeDay ? (coffee.days || []).filter((d) => d < activeDay && opened.has(d)) : [];
-
   async function save() {
     const saved = await saveDraft();
     if (!saved) return;
@@ -68,26 +60,9 @@ export function Today({ ctx, coffee }) {
         </a>
       )}
 
-      {activeDay ? (
-        <div className="card calendar-bar">
-          <span><strong>Jour {activeDay}</strong> <span className="muted inline">sur {cal.at(-1).day}{opened.has(activeDay) ? '' : ' · sachet à ouvrir'}</span></span>
-          {next && opened.has(activeDay) && (
-            <Button variant="quiet" onClick={() => setActive(next.coffee.id, next.day)}>Ouvrir le jour {next.day}</Button>
-          )}
-        </div>
-      ) : resume ? (
-        <div className="card calendar-bar">
-          <span className="muted inline">Calendrier en pause</span>
-          <Button variant="quiet" onClick={() => setActive(resume.coffee.id, resume.day)}>Reprendre au jour {resume.day}</Button>
-        </div>
-      ) : null}
-
       <div>
         <h1 className="display"><a {...linkProps('/cafe/' + coffee.id)}>{coffee.name}</a></h1>
         <span className="muted">{[coffee.roaster, (coffee.roasterNotes || []).slice(0, 2).join(', ') || coffee.process, age !== undefined && 'J+' + age].filter(Boolean).join(' · ')}</span>
-        {earlier.length > 0 && (
-          <span className="muted">Déjà goûté au jour {earlier.join(' et ')} : la tasse repart du meilleur réglage.</span>
-        )}
       </div>
 
       {/* Le verre montre la note ; elle se choisit au toucher juste dessous, la page défile par-dessus. */}

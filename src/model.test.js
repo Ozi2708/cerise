@@ -110,7 +110,7 @@ test('explication lisible et terrain commun', () => {
 });
 
 // ---------- Calendrier de l'Avent ----------
-import { calendar, currentPick, dayFor, daysLabel, lastOpenedDay, nextDay, shelf as shelfOf } from './model.js';
+import { calendar, currentPick, dayFor, daysLabel, shelf as shelfOf, todayPick } from './model.js';
 import { readFileSync } from 'node:fs';
 
 const advent = JSON.parse(readFileSync(new URL('../data/calendrier-comptoirs-richard-2026.json', import.meta.url)));
@@ -129,11 +129,20 @@ test('sans tasse, on commence au jour 1', () => {
   assert.equal(p.day, 1);
   assert.equal(p.coffee.name, 'Assemblage des Comptoirs');
 });
-test('on suit le dernier sachet ouvert, même ouvert sur l’autre téléphone', () => {
-  const cups = [{ ...cup(idOfDay(1), 'valentin', 7, 1), day: 1 }, { ...cup(idOfDay(2), 'manon', 6, 2), day: 2 }];
-  assert.equal(lastOpenedDay(calData(cups)), 2);
-  assert.equal(currentPick(calData(cups)).day, 2);
-  assert.equal(nextDay(calData(cups), 2).day, 3);
+test('sans choix sur ce téléphone, Aujourd’hui reprend le café de la dernière tasse, quel que soit son jour', () => {
+  // Jour 3 ouvert le 2, puis retour au jour 1 le 4 : pas d'ordre imposé.
+  const cups = [{ ...cup(idOfDay(3), 'manon', 6, 2), day: 3 }, { ...cup(idOfDay(1), 'valentin', 7, 4), day: 1 }];
+  assert.equal(currentPick(calData(cups)).day, 1);
+});
+test('« Verser une tasse » garde ce café sur Aujourd’hui, même d’un jour plus ancien que le dernier sachet ouvert', () => {
+  const cups = [{ ...cup(idOfDay(1), 'valentin', 7, 1), day: 1 }, { ...cup(idOfDay(3), 'manon', 6, 2), day: 3 }];
+  const d = calData(cups);
+  const two = calCoffees.find((c) => c.days.includes(2));
+  const p = todayPick(d, { id: two.id, day: dayFor(d, two) });
+  assert.equal(p.coffee.id, two.id);
+  assert.equal(p.day, 2);
+  // Un café choisi puis supprimé : retour au café de la dernière tasse.
+  assert.equal(todayPick(d, { id: 'disparu', day: null }).day, 3);
 });
 test('un café en double reprend la case déjà ouverte', () => {
   const nica = calCoffees.find((c) => c.days.includes(7));

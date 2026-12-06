@@ -124,10 +124,6 @@ export function calendar(data) {
 export const coffeeOfDay = (data, day) => calendar(data).find((x) => x.day === day)?.coffee;
 /** Cases déjà ouvertes : celles d'où vient au moins une tasse. */
 export const openedDays = (data) => new Set(data.cups.map((c) => c.day).filter(Boolean));
-/** Dernière case ouverte (0 si aucune). */
-export const lastOpenedDay = (data) => Math.max(0, ...openedDays(data));
-/** Prochaine case après `day`. */
-export const nextDay = (data, day) => calendar(data).find((x) => x.day > day);
 /** La case à utiliser quand on verse ce café : la dernière ouverte de ses cases, sinon la première. */
 export function dayFor(data, coffee) {
   const days = coffee?.days || [];
@@ -138,18 +134,25 @@ export function dayFor(data, coffee) {
 }
 export const daysLabel = (days) => (days?.length ? 'Jour ' + joinFr(days.map(String)) : '');
 
-/** Le café en cours et sa case : la dernière tasse, sinon la première case du calendrier, sinon le dernier café entré. */
+/** Le café en cours quand ce téléphone n'en a pas choisi : celui de la dernière tasse (des deux téléphones), sinon la première case du calendrier, sinon le dernier café entré. */
 export function currentPick(data) {
   const last = [...data.cups].sort(byNewest)[0];
   const lastCoffee = last && data.coffees.find((c) => c.id === last.coffeeId);
-  const opened = lastOpenedDay(data);
-  // Un sachet ouvert plus loin (sur l'autre téléphone par exemple) passe devant.
-  if (opened && (!lastCoffee || (last.day && last.day < opened))) return { coffee: coffeeOfDay(data, opened), day: opened };
-  if (lastCoffee) return { coffee: lastCoffee, day: last.day ?? null };
+  if (lastCoffee) return { coffee: lastCoffee, day: last.day ?? dayFor(data, lastCoffee) };
   const first = calendar(data)[0];
   if (first) return { coffee: first.coffee, day: first.day };
   const coffee = [...data.coffees].filter((c) => !c.wishlist).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
   return { coffee, day: null };
+}
+
+/**
+ * Le café d'« Aujourd'hui » : celui choisi sur ce téléphone (« Verser une tasse », café ajouté) tant qu'il existe,
+ * quel que soit son jour de calendrier ; sinon `currentPick`. Le calendrier n'impose aucun ordre.
+ */
+export function todayPick(data, picked) {
+  const chosen = picked && data.coffees.find((c) => c.id === picked.id);
+  if (chosen) return { coffee: chosen, day: picked.day ?? dayFor(data, chosen) };
+  return currentPick(data);
 }
 export const currentCoffee = (data) => currentPick(data).coffee;
 
